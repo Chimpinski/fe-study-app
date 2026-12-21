@@ -7,9 +7,40 @@
   "website": "https://github.com/Chimpinski",
   "tintColor": "#2f6bff",
   "featuredApps": [
+    "com.chimpinski.fevolt",
     "com.chimpinski.weeklyfocus"
   ],
   "apps": [
+    {
+      "name": "FE Volt",
+      "bundleIdentifier": "com.chimpinski.fevolt",
+      "developerName": "Ali",
+      "subtitle": "Duolingo-style FE Electrical practice",
+      "localizedDescription": "Bite-size lessons, streaks and practice exams for the FE Electrical and Computer exam. Volt sends study reminders, and roasts or begs when you skip a day.",
+      "iconURL": "https://chimpinski.github.io/fe-study-app/icons/icon-512.png",
+      "tintColor": "#2f6bff",
+      "category": "other",
+      "versions": [
+        {
+          "version": "1.1.0",
+          "buildVersion": "1",
+          "minOSVersion": "13.0",
+          "date": "2026-12-21",
+          "localizedDescription": "### Added\n- **FE Volt as an iPhone app.** Every new version is built as an unsigned `.ipa` (Capacitor, bundle ID\n  `com.chimpinski.fevolt`) and published as a GitHub release, the same way Weekly Focus Tracker ships. Pushing a new\n  `APP_VERSION` to `main` is enough: the workflow makes the release and its tag.\n- **Flarestore source** at https://chimpinski.github.io/fe-study-app/source.json listing FE Volt and Weekly Focus\n  Tracker. Add it once in Flarestore and new versions of both apps show up as updates. It's rebuilt from both repos'\n  releases after each FE Volt release and every 3 hours.\n- **Study reminders** (Profile → Study reminders) in the iPhone app. Pick a time, and on any day you haven't studied\n  yet Volt sends a notification then, plus a last call at 10 pm while your streak is alive. After ten days away it eases\n  off to every third day. They're scheduled on the phone, so they fire while the app is closed, with no server.\n- **96 reminder lines.** Volt roasts and berates you, and now also desperately begs. Lines are dealt from a shuffled\n  deck per mood, so you don't see a line again until you've seen the rest of that mood.\n\n### Changed\n- The reminders first built in a Claude Code session (branch `claude/peaceful-wozniak-5nn2ys`) used web push from an\n  hourly GitHub Actions job and a secret key. They now run as on-phone notifications in the iPhone app instead, so\n  there's no job, no secret and no reminder list on textdb. The web version explains that reminders come with the\n  iPhone app.",
+          "downloadURL": "https://github.com/Chimpinski/fe-study-app/releases/download/v1.1.0/FEVolt-unsigned.ipa",
+          "size": 780464
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      },
+      "version": "1.1.0",
+      "versionDate": "2026-12-21",
+      "versionDescription": "### Added\n- **FE Volt as an iPhone app.** Every new version is built as an unsigned `.ipa` (Capacitor, bundle ID\n  `com.chimpinski.fevolt`) and published as a GitHub release, the same way Weekly Focus Tracker ships. Pushing a new\n  `APP_VERSION` to `main` is enough: the workflow makes the release and its tag.\n- **Flarestore source** at https://chimpinski.github.io/fe-study-app/source.json listing FE Volt and Weekly Focus\n  Tracker. Add it once in Flarestore and new versions of both apps show up as updates. It's rebuilt from both repos'\n  releases after each FE Volt release and every 3 hours.\n- **Study reminders** (Profile → Study reminders) in the iPhone app. Pick a time, and on any day you haven't studied\n  yet Volt sends a notification then, plus a last call at 10 pm while your streak is alive. After ten days away it eases\n  off to every third day. They're scheduled on the phone, so they fire while the app is closed, with no server.\n- **96 reminder lines.** Volt roasts and berates you, and now also desperately begs. Lines are dealt from a shuffled\n  deck per mood, so you don't see a line again until you've seen the rest of that mood.\n\n### Changed\n- The reminders first built in a Claude Code session (branch `claude/peaceful-wozniak-5nn2ys`) used web push from an\n  hourly GitHub Actions job and a secret key. They now run as on-phone notifications in the iPhone app instead, so\n  there's no job, no secret and no reminder list on textdb. The web version explains that reminders come with the\n  iPhone app.",
+      "downloadURL": "https://github.com/Chimpinski/fe-study-app/releases/download/v1.1.0/FEVolt-unsigned.ipa",
+      "size": 780464
+    },
     {
       "name": "Weekly Focus Tracker",
       "bundleIdentifier": "com.chimpinski.weeklyfocus",
