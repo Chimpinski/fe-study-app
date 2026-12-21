@@ -7,7 +7,7 @@ const w = dom.window; const errs = [];
 w.addEventListener('error', e => errs.push(e.message));
 w.HTMLElement.prototype.scrollIntoView = function () {};
 w.AudioContext = undefined; w.scrollTo = () => {};
-for (const f of ['core.js', 'units1.js', 'units2.js', 'units3.js', 'units4.js', 'app.js']) { try { w.eval(fs.readFileSync(path.join(dir, f), 'utf8')); } catch (e) { errs.push(f + ': ' + e.stack); } }
+for (const f of ['core.js', 'units1.js', 'units2.js', 'units3.js', 'units4.js', 'roasts.js', 'app.js']) { try { w.eval(fs.readFileSync(path.join(dir, f), 'utf8')); } catch (e) { errs.push(f + ': ' + e.stack); } }
 const d = w.document, $ = s => d.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {

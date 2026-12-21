@@ -14,7 +14,9 @@ The same code also runs as a Claude artifact, where it syncs through the artifac
 | `core.js` | Question engine: seeded randomness, number formatting, multiple-choice and type-in building |
 | `units1.js` … `units4.js` | The 17 units: skills, tips, Handbook pointers, problem generators, concept checks |
 | `app.js` | App shell: progress state, path, sessions, spaced repetition, streaks, leagues, exams, sync |
-| `config.js` | Supabase Project URL and anon key for account sync (empty = this device only) |
+| `config.js` | Supabase Project URL and anon key for account sync (empty = this device only), and the public key for reminder notifications |
+| `roasts.js` | The lines Volt uses in study-reminder notifications |
+| `.github/remind.js`, `.github/workflows/reminders.yml` | Hourly GitHub Actions job that sends reminder notifications to devices that haven't studied |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Home Screen install and offline support |
 | `vendor/supabase.js` | Supabase client 2.49.1 (MIT, see vendor/LICENSE), served locally so it works offline |
 | `supabase.sql` | The one table and its row-level security rules |
@@ -22,6 +24,7 @@ The same code also runs as a Claude artifact, where it syncs through the artifac
 | `test/run.js` | Runs every generator thousands of times and checks each question is well formed |
 | `test/dump.js` | Prints one sample of every generator with its answer and solution, for review |
 | `test/ui.js`, `test/sync.js` | Click-through tests in jsdom (`npm i jsdom`, then `node test/ui.js .`) |
+| `test/remind.js` | Reminder schedule checks and the reminder on/off flow in jsdom |
 
 ## Adding or changing problems
 

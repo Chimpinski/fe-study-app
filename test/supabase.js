@@ -23,7 +23,7 @@ async function device(name, act) {
   const dom = new JSDOM(html, { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://' + name + '.test/' }); const w = dom.window; const errs = [];
   w.addEventListener('error', e => errs.push(e.message)); w.scrollTo = () => {}; w.HTMLElement.prototype.scrollIntoView = function () {};
   w.FE_CONFIG = { supabaseUrl: 'https://x.supabase.co', supabaseAnonKey: 'test' }; w.supabase = fakeSupabase();
-  for (const f of ['core.js', 'units1.js', 'units2.js', 'units3.js', 'units4.js', 'app.js']) w.eval(fs.readFileSync(path.join(dir, f), 'utf8'));
+  for (const f of ['core.js', 'units1.js', 'units2.js', 'units3.js', 'units4.js', 'roasts.js', 'app.js']) w.eval(fs.readFileSync(path.join(dir, f), 'utf8'));
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   await sleep(100); await act(w, sleep); await sleep(1800);
   console.log(name, 'errors:', errs.length ? errs : 'none');
