@@ -3,7 +3,7 @@
 A Duolingo-style study app for the NCEES FE Electrical and Computer exam: a path of 17 units
 (one per knowledge area in the current NCEES specification), lessons with randomized problems,
 hints and worked solutions, streaks, XP, hearts, gems, daily quests, leagues, adaptive weak-spot
-review, and timed practice exams. It runs as a standalone installable web app (PWA) with optional Supabase account sync; see SETUP.md.
+review, and timed practice exams. It runs as a standalone installable web app (PWA) on GitHub Pages, with no-account sync codes (textdb.online) and optional Supabase accounts; see SETUP.md.
 The same code also runs as a Claude artifact, where it syncs through the artifact database.
 
 ## Files
@@ -18,7 +18,7 @@ The same code also runs as a Claude artifact, where it syncs through the artifac
 | `manifest.webmanifest`, `sw.js`, `icons/` | Home Screen install and offline support |
 | `vendor/supabase.js` | Supabase client 2.49.1 (MIT, see vendor/LICENSE), served locally so it works offline |
 | `supabase.sql` | The one table and its row-level security rules |
-| `test/supabase.js` | Two-device sync test against a fake Supabase |
+| `test/supabase.js`, `test/synccode.js` | Two-device sync tests against fake Supabase and textdb backends |
 | `test/run.js` | Runs every generator thousands of times and checks each question is well formed |
 | `test/dump.js` | Prints one sample of every generator with its answer and solution, for review |
 | `test/ui.js`, `test/sync.js` | Click-through tests in jsdom (`npm i jsdom`, then `node test/ui.js .`) |
@@ -32,6 +32,6 @@ for a string answer (give at least four distractors). Always run `node test/run.
 
 ## Publishing
 
-The web app deploys from this repo (Vercel or similar; see SETUP.md). Bump `VERSION` in `sw.js` on each release
+The web app deploys from this repo with GitHub Pages (see SETUP.md). Bump `VERSION` in `sw.js` on each release
 so phones pick up the new files. The Claude artifact copy is built with `node build.js` (see `CLAUDE.md`). Do not rename `app.js` storage keys
 (`fevolt.v1`, the `data/users/<id>/progress` document) without a migration.

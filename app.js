@@ -82,16 +82,17 @@
     sync.saving = true; setSync('saving');
     try {
       if (sync.backend === 'claude') await sync.ref.set({ s: JSON.stringify(S), upd: S.upd });
+      else if (sync.backend === 'code') { const body = new URLSearchParams(); body.append('key', codeKey(getCode())); body.append('value', JSON.stringify(S)); const r = await fetch(CODE_BASE + 'update', { method: 'POST', body }); if (!r.ok) throw new Error('push ' + r.status); }
       else if (sync.backend === 'supabase') { const { error } = await sync.sb.from('progress').upsert({ user_id: sync.uid, data: JSON.stringify(S), upd: S.upd }); if (error) throw error; }
       setSync('synced');
     } catch (e) { setSync(e && e.code === 'quota_exceeded' ? 'full' : 'error'); }
     sync.saving = false; if (sync.again) { sync.again = false; push(); }
   }
   function setSync(s) { sync.state = s; const el = $('#syncnote'); if (el) el.textContent = syncText(); }
-  const syncText = () => ({ connecting: 'Connecting to sync…', synced: sync.backend === 'supabase' ? `Synced to your FE Volt account${sync.email ? ' (' + sync.email + ')' : ''}, so it follows you to any device.` : 'Synced to your Claude account, so it follows you to any device.', signedout: 'Sign in to sync your progress across devices. Until then it stays on this device.', nocfg: 'Sync isn\'t set up yet, so progress is saved on this device only.', offline: 'You\'re offline. Progress is saved on this device and will sync when you reconnect.', saving: 'Saving…', local: 'Sync is off in this view, so progress is saved on this device only. Open the page while signed in to Claude to sync.', error: 'The last save to your account did not go through. Progress is safe on this device and will sync on your next answer.', full: 'Your account storage for this page is full, so progress is saved on this device only.', slow: 'Still reaching your account. Progress is saved on this device in the meantime.' }[sync.state]);
+  const syncText = () => ({ nocode: 'Sync is off, so progress stays on this device. Create a sync code to use FE Volt on more than one device.', connecting: 'Connecting to sync…', synced: sync.backend === 'code' ? 'Synced with your code. Progress follows you to every device that uses it.' : sync.backend === 'supabase' ? `Synced to your FE Volt account${sync.email ? ' (' + sync.email + ')' : ''}, so it follows you to any device.` : 'Synced to your Claude account, so it follows you to any device.', signedout: 'Sign in to sync your progress across devices. Until then it stays on this device.', nocfg: 'Sync isn\'t set up yet, so progress is saved on this device only.', offline: 'You\'re offline. Progress is saved on this device and will sync when you reconnect.', saving: 'Saving…', local: 'Sync is off in this view, so progress is saved on this device only. Open the page while signed in to Claude to sync.', error: 'The last save to your account did not go through. Progress is safe on this device and will sync on your next answer.', full: 'Your account storage for this page is full, so progress is saved on this device only.', slow: 'Still reaching your account. Progress is saved on this device in the meantime.' }[sync.state]);
   async function initSync() {
     try {
-      const cl = window.claude; if (!cl || !cl.use) return initSupabase();
+      const cl = window.claude; if (!cl || !cl.use) return hasCfg() ? initSupabase() : initCode();
       const [db, user] = await Promise.all([cl.use('db'), cl.use('user')]);
       if (!db || !user) return setSync('local');
       const uid = await user.id(); if (!uid) return setSync('local');
@@ -145,17 +146,62 @@
   }
   function accountCard() {
     if (sync.backend === 'claude') return '';
-    if (!hasCfg()) return `<div class="card"><h3>Account and sync</h3><p class="small muted" style="margin:0">Sync isn't set up yet, so progress is saved on this device only. SETUP.md in the code explains the one-time setup.</p></div>`;
+    if (!hasCfg()) return codeCard();
     if (sync.uid) return `<div class="card"><h3>Account and sync</h3><p class="small" style="margin:0 0 10px">Signed in as <b>${esc(sync.email)}</b>.</p><button class="btn ghost" id="so-out">Sign out</button></div>`;
     return `<div class="card"><h3>Account and sync</h3><p class="small muted">Sign in to keep your progress in sync on every device.</p><form id="authf" style="display:grid;gap:10px"><input class="inp" id="au-email" type="email" autocomplete="email" placeholder="Email" required><input class="inp" id="au-pass" type="password" autocomplete="current-password" placeholder="Password (8+ characters)" minlength="8" required><div class="row"><button class="btn" type="submit" id="au-in">Sign in</button><button class="btn ghost" type="button" id="au-up">Create account</button></div><p class="small" id="au-msg" style="margin:0"></p></form></div>`;
   }
   function bindAccount() {
+    bindCode();
     const out = $('#so-out'); if (out) out.onclick = async () => { await sync.sb.auth.signOut(); toast('Signed out. Progress stays on this device.'); };
     const f = $('#authf'); if (!f) return;
     const msg = t => { $('#au-msg').textContent = t; };
     const creds = () => ({ email: $('#au-email').value.trim(), password: $('#au-pass').value });
     f.onsubmit = async e => { e.preventDefault(); if (!sync.sb) return msg('Sync is still loading. Try again in a moment.'); msg('Signing in…'); const { error } = await sync.sb.auth.signInWithPassword(creds()); if (error) msg(error.message); };
     $('#au-up').onclick = async () => { if (!f.reportValidity()) return; if (!sync.sb) return msg('Sync is still loading. Try again in a moment.'); msg('Creating your account…'); const { data, error } = await sync.sb.auth.signUp(creds()); if (error) return msg(error.message); if (!data.session) msg('Check your email and tap the confirmation link, then come back here and sign in.'); };
+  }
+
+
+  /* ---------- standalone web app: no-account sync code (same approach as the Weekly Focus Tracker) ---------- */
+  const CODE_BASE = 'https://textdb.online/', CODE_LS = 'fevolt-sync-code';
+  const getCode = () => { try { return localStorage.getItem(CODE_LS) || ''; } catch (e) { return ''; } };
+  const setCode = c => { try { c ? localStorage.setItem(CODE_LS, c) : localStorage.removeItem(CODE_LS); } catch (e) { } };
+  const codeKey = c => 'fev' + canonCode(c).slice(4).replace(/-/g, '').toLowerCase();
+  const canonCode = v => { let r = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (r.startsWith('FEV') && r.length > 12) r = r.slice(3); r = r.slice(0, 12); return 'FEV-' + (r.match(/.{1,4}/g) || []).join('-'); };
+  function genCode() { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', b = new Uint8Array(12); if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(b); else for (let i = 0; i < 12; i++) b[i] = Math.floor(Math.random() * 256); return canonCode([...b].map(x => a[x % a.length]).join('')); }
+  async function fetchRemote(code) { const r = await fetch(CODE_BASE + codeKey(code), { cache: 'no-store' }); if (!r.ok) throw new Error('pull ' + r.status); const t = (await r.text() || '').trim(); if (!t) return null; try { const o = JSON.parse(t); return o && typeof o === 'object' && o.sk ? o : null; } catch (e) { return null; } }
+  let codeBound = false;
+  function initCode() {
+    if (!getCode()) { sync.backend = null; return setSync('nocode'); }
+    sync.backend = 'code'; sync.loaded = false; setSync('connecting');
+    if (!codeBound) { codeBound = true; document.addEventListener('visibilitychange', () => { if (!document.hidden && sync.backend === 'code' && !SESS) codePull(); }); window.addEventListener('online', () => { if (sync.backend === 'code') codePull(); }); window.addEventListener('offline', () => { if (sync.backend === 'code') setSync('offline'); }); }
+    codePull();
+  }
+  async function codePull() { // pull first, merge, then push only if something differs
+    try {
+      const remote = await fetchRemote(getCode());
+      sync.loaded = true;
+      if (remote) { S = merge(S, Object.assign(fresh(), remote)); try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { } }
+      setSync('synced'); daily(); if (!SESS) render();
+      if (!remote || remote.upd !== S.upd) save();
+    } catch (e) { setSync(navigator.onLine === false ? 'offline' : 'error'); }
+  }
+  async function connectCode(raw) {
+    const code = canonCode(raw); if (code.replace(/[^A-Z0-9]/g, '').length < 15) return 'That doesn\'t look like a full sync code.';
+    try { const remote = await fetchRemote(code); if (!remote) return 'Code not found. Create it on your other device first, then try again.'; setCode(code); initCode(); return null; }
+    catch (e) { return 'Couldn\'t reach the sync server. Check your connection and try again.'; }
+  }
+  function codeCard() {
+    const c = getCode();
+    if (c) return `<div class="card"><h3>Sync between devices</h3><div class="row"><code class="pill" style="font-size:17px;letter-spacing:1px">${esc(c)}</code><button class="btn ghost" id="sc-copy">Copy</button></div><p class="small muted">Enter this code on your other devices to share progress. Anyone with the code can see and change your progress, so keep it to yourself.</p><button class="btn ghost" id="sc-stop">Stop syncing on this device</button></div>`;
+    return `<div class="card"><h3>Sync between devices</h3><p class="small muted">Use FE Volt on your phone and computer with no account: create a code here, then enter it on your other device.</p><div class="row"><button class="btn" id="sc-new">Create sync code</button><button class="btn ghost" id="sc-enter">Enter a code</button></div><form id="sc-form" hidden style="margin-top:12px;display:grid;gap:10px"><input class="inp" id="sc-in" placeholder="FEV-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" type="submit">Connect</button><p class="small" id="sc-msg" style="margin:0"></p></form></div>`;
+  }
+  function bindCode() {
+    const on = (id, f) => { const b = $(id); if (b) b.onclick = f; };
+    on('#sc-new', () => { setCode(genCode()); sync.backend = 'code'; sync.loaded = true; save(); push(); render(); toast('Sync code created. Enter it on your other device.'); });
+    on('#sc-enter', () => { const f = $('#sc-form'); f.hidden = !f.hidden; if (!f.hidden) $('#sc-in').focus(); });
+    on('#sc-copy', async () => { try { await navigator.clipboard.writeText(getCode()); toast('Code copied.'); } catch (e) { toast('Select the code and copy it.'); } });
+    on('#sc-stop', () => { setCode(''); sync.backend = null; sync.loaded = false; setSync('nocode'); render(); toast('This device stopped syncing. Its progress stays here.'); });
+    const f = $('#sc-form'); if (f) f.onsubmit = async e => { e.preventDefault(); $('#sc-msg').textContent = 'Connecting…'; const err = await connectCode($('#sc-in').value); if (err) $('#sc-msg').textContent = err; else toast('Connected. Progress from both devices is combined.'); };
   }
 
   /* ---------- derived ---------- */
@@ -545,7 +591,7 @@
         <div class="toggle"><label for="hon">Hearts in lessons</label><input type="checkbox" id="hon" ${S.heartsOn ? 'checked' : ''} style="width:24px;height:24px"></div>
         <div class="toggle"><label for="snd">Sound effects</label><input type="checkbox" id="snd" ${S.sound ? 'checked' : ''} style="width:24px;height:24px"></div>
         <p class="small" id="syncnote" style="margin:12px 0 0">${syncText()}</p></div>
-      <div class="card"><h3>Exam-day kit</h3><p class="small"><b>Reference Handbook.</b> The exam gives you a searchable PDF of the NCEES FE Reference Handbook and nothing else. Download the same free copy from your MyNCEES account and practice with it open: every lesson names the Handbook section and search words to use.</p><p class="small"><b>Calculator.</b> NCEES allows only certain models (currently Casio fx-115 and fx-991 models, HP 33s and 35s, and TI-30X and TI-36X models; check ncees.org before you buy). Whichever you pick, learn its complex-number mode for phasors, its equation solver for nodal analysis, and engineering notation display, and use only that one calculator while you study.</p><p class="small"><b>Course.</b> Your free Electrical FE Review course has one chapter per unit here, in the same order. <a href="${COURSE}" target="_blank" rel="noopener">Open the course</a></p><p class="small" style="margin-bottom:0"><b>Home Screen.</b> ${window.claude ? 'In Safari, open this page, tap Share, then Add to Home Screen. Sign in to Claude in that browser so your progress syncs.' : 'In Safari, open FE Volt, tap Share, then Add to Home Screen. Sign in under Account and sync so your progress follows you.'}</p></div>
+      <div class="card"><h3>Exam-day kit</h3><p class="small"><b>Reference Handbook.</b> The exam gives you a searchable PDF of the NCEES FE Reference Handbook and nothing else. Download the same free copy from your MyNCEES account and practice with it open: every lesson names the Handbook section and search words to use.</p><p class="small"><b>Calculator.</b> NCEES allows only certain models (currently Casio fx-115 and fx-991 models, HP 33s and 35s, and TI-30X and TI-36X models; check ncees.org before you buy). Whichever you pick, learn its complex-number mode for phasors, its equation solver for nodal analysis, and engineering notation display, and use only that one calculator while you study.</p><p class="small"><b>Course.</b> Your free Electrical FE Review course has one chapter per unit here, in the same order. <a href="${COURSE}" target="_blank" rel="noopener">Open the course</a></p><p class="small" style="margin-bottom:0"><b>Home Screen.</b> ${window.claude ? 'In Safari, open this page, tap Share, then Add to Home Screen. Sign in to Claude in that browser so your progress syncs.' : 'In Safari, open FE Volt, tap Share, then Add to Home Screen. Use a sync code (above) so your progress follows you.'}</p></div>
       <div class="card"><h3>Backup</h3><p class="small muted">Your progress syncs automatically when you're signed in. You can also copy a backup.</p><div class="row"><button class="btn ghost" id="bk">Copy backup</button><button class="btn ghost" id="rs">Restore</button><button class="btn ghost" id="rst" style="color:var(--bad)">Reset</button></div></div>`;
     bindAccount();
     $('#bf').onclick = () => { if (S.gems < 50 || S.frz >= 2) return; S.gems -= 50; S.frz++; save(); render(); toast('Streak freeze ready.'); };

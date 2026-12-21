@@ -1,6 +1,6 @@
 /* FE Volt service worker: app files are fetched fresh when online and served from cache when offline.
    Bump VERSION on every release so old caches are cleared. */
-const VERSION = 'fevolt-2026-12-21a';
+const VERSION = 'fevolt-2026-12-21b';
 const APP = ['./', 'index.html', 'config.js', 'core.js', 'units1.js', 'units2.js', 'units3.js', 'units4.js', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'vendor/supabase.js', 'vendor/591.supabase.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(APP)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
