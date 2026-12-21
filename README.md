@@ -1,37 +1,77 @@
+<img src="icons/icon-512.png" alt="FE Volt app icon" width="112" align="right">
+<br />
+
 # FE Volt
 
-A Duolingo-style study app for the NCEES FE Electrical and Computer exam: a path of 17 units
-(one per knowledge area in the current NCEES specification), lessons with randomized problems,
-hints and worked solutions, streaks, XP, hearts, gems, daily quests, leagues, adaptive weak-spot
-review, and timed practice exams. It runs as a standalone installable web app (PWA) on GitHub Pages, with no-account sync codes (textdb.online) and optional Supabase accounts; see SETUP.md.
-The same code also runs as a Claude artifact, where it syncs through the artifact database.
+A Duolingo-style study app for the NCEES **FE Electrical and Computer** exam: short daily lessons, randomized
+engineering problems, streaks and XP, and an adaptive review that keeps drilling the topics you're weakest in.
 
-## Files
+## Live app
+
+**▶ [chimpinski.github.io/fe-study-app](https://chimpinski.github.io/fe-study-app/)**
+
+Open it in any modern browser. No account, no build step, no dependencies.
+
+See [CHANGELOG.md](CHANGELOG.md) for what's new in each version.
+
+## Features
+
+- **A path through the whole exam** — 17 units, one per knowledge area in the current NCEES specification, in exam
+  order: math, probability, ethics, economics, materials, circuits, linear systems, signals, electronics, power,
+  electromagnetics, controls, communications, networks, digital systems, computer systems and software. Each unit
+  shows how many exam questions it's worth.
+- **Lessons that teach the method** — every problem is generated fresh from its formula, so you learn how to solve
+  it, not the answer. Mix of calculations and concept checks, multiple choice and type-in (with SI prefixes).
+- **Hint and one more try** — miss a question and you get a hint and a second attempt, then a worked solution and
+  the search terms to find it in the FE Reference Handbook.
+- **Three levels per skill**, plus **test-out** for units you already know and a **unit review** at the end of each.
+- **Adaptive practice** — the app tracks your mastery of every skill and problem type, schedules reviews with
+  spaced repetition, and builds practice sessions from your weakest spots.
+- **Timed practice exams** — 20, 55 or the full 110 questions at real exam pace, with flags, a question grid,
+  pause and resume, and results by topic.
+- **Exam readiness** — an estimate weighted by how many questions NCEES puts on each topic.
+- **Streaks, XP, gems and hearts** — a daily XP goal, streak freezes, daily quests, achievements and weekly
+  leagues.
+- **Industry notes** — each unit says where the topic shows up in real EE work.
+- **Cross-device sync, no account** — create a sync code under **Profile › Sync between devices** and type it on
+  your other devices. Both copies are merged, so one device can't wipe the other's progress. The code is the only
+  key to your progress, so treat it like a password.
+- **Works offline** and installs to your Home Screen.
+
+## Install on your iPhone (or Android)
+
+1. Open the [live app](https://chimpinski.github.io/fe-study-app/) in **Safari** on your iPhone (Chrome on Android).
+2. Tap **Share**, then **Add to Home Screen**.
+3. Launch it from your Home Screen. It runs full screen with its own icon and works offline.
+
+To use it on more than one device, create a sync code on one and enter it on the others.
+
+## Content and sources
+
+- Topics, order and weights follow the NCEES FE Electrical and Computer exam specification (exams from July 2020 on).
+- Handbook pointers refer to the NCEES FE Reference Handbook, the only reference allowed in the exam.
+- The units line up one to one with the chapters of the free course at electricalfereview.com, so the two work well
+  side by side.
+
+## Development
+
+Plain HTML, CSS and JavaScript, served as static files by GitHub Pages from `main`. See
+[PROJECT_NOTES.md](PROJECT_NOTES.md) for how the app is built, the data model, design decisions and the release
+steps, and [SETUP.md](SETUP.md) for hosting and the optional Supabase accounts.
+
+```bash
+node test/run.js 300          # every problem generator, thousands of runs
+node test/dump.js 1 circ      # print sample problems for one unit
+python -m http.server 8000    # then open http://localhost:8000
+```
 
 | File | What it holds |
 | --- | --- |
 | `index.html` | Markup and all CSS |
-| `core.js` | Question engine: seeded randomness, number formatting, multiple-choice and type-in building |
+| `core.js` | Question engine: seeded randomness, formatting, multiple choice and type-in |
 | `units1.js` … `units4.js` | The 17 units: skills, tips, Handbook pointers, problem generators, concept checks |
-| `app.js` | App shell: progress state, path, sessions, spaced repetition, streaks, leagues, exams, sync |
-| `config.js` | Supabase Project URL and anon key for account sync (empty = this device only) |
-| `manifest.webmanifest`, `sw.js`, `icons/` | Home Screen install and offline support |
-| `vendor/supabase.js` | Supabase client 2.49.1 (MIT, see vendor/LICENSE), served locally so it works offline |
-| `supabase.sql` | The one table and its row-level security rules |
-| `test/supabase.js`, `test/synccode.js` | Two-device sync tests against fake Supabase and textdb backends |
-| `test/run.js` | Runs every generator thousands of times and checks each question is well formed |
-| `test/dump.js` | Prints one sample of every generator with its answer and solution, for review |
-| `test/ui.js`, `test/sync.js` | Click-through tests in jsdom (`npm i jsdom`, then `node test/ui.js .`) |
-
-## Adding or changing problems
-
-Each generator is a function returning `{ p, v | c, w, u, f, h, s }` (see the top of `core.js`).
-Use `v` for a numeric answer (distractors in `w` are numbers built from common mistakes) or `c`
-for a string answer (give at least four distractors). Always run `node test/run.js` and read
-`node test/dump.js <seed> <unitId>` after a change.
-
-## Publishing
-
-The web app deploys from this repo with GitHub Pages (see SETUP.md). Bump `VERSION` in `sw.js` on each release
-so phones pick up the new files. The Claude artifact copy is built with `node build.js` (see `CLAUDE.md`). Do not rename `app.js` storage keys
-(`fevolt.v1`, the `data/users/<id>/progress` document) without a migration.
+| `app.js` | App shell: progress, path, lessons, spaced repetition, streaks, leagues, exams, sync |
+| `sw.js`, `manifest.webmanifest`, `icons/` | Home Screen install and offline support |
+| `config.js`, `supabase.sql`, `vendor/` | Optional Supabase account sync |
+| `build.js` | Single-file build for the Claude artifact copy |
+| `test/` | Generator, click-through and two-device sync tests |

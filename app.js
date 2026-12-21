@@ -6,6 +6,7 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const COURSE = 'https://courses.electricalfereview.com/courses/electrical-and-computer-fe-exam';
   const COLORS = [['#2f6bff', '#1d4fd1'], ['#12a594', '#0b7c6f'], ['#f07d19', '#c25f08'], ['#7c5cff', '#5a3ad6'], ['#e54d8a', '#bb2f68'], ['#2a9d4b', '#1c7636'], ['#d39b00', '#a87b00'], ['#0d97c7', '#0a7399']];
+  const APP_VERSION = '1.0.0'; // keep in step with CHANGELOG.md and sw.js VERSION
   const HOUR = 3600e3, HEART_MS = 4 * HOUR, MAXH = 5;
 
   /* ---------- icons ---------- */
@@ -592,7 +593,8 @@
         <div class="toggle"><label for="snd">Sound effects</label><input type="checkbox" id="snd" ${S.sound ? 'checked' : ''} style="width:24px;height:24px"></div>
         <p class="small" id="syncnote" style="margin:12px 0 0">${syncText()}</p></div>
       <div class="card"><h3>Exam-day kit</h3><p class="small"><b>Reference Handbook.</b> The exam gives you a searchable PDF of the NCEES FE Reference Handbook and nothing else. Download the same free copy from your MyNCEES account and practice with it open: every lesson names the Handbook section and search words to use.</p><p class="small"><b>Calculator.</b> NCEES allows only certain models (currently Casio fx-115 and fx-991 models, HP 33s and 35s, and TI-30X and TI-36X models; check ncees.org before you buy). Whichever you pick, learn its complex-number mode for phasors, its equation solver for nodal analysis, and engineering notation display, and use only that one calculator while you study.</p><p class="small"><b>Course.</b> Your free Electrical FE Review course has one chapter per unit here, in the same order. <a href="${COURSE}" target="_blank" rel="noopener">Open the course</a></p><p class="small" style="margin-bottom:0"><b>Home Screen.</b> ${window.claude ? 'In Safari, open this page, tap Share, then Add to Home Screen. Sign in to Claude in that browser so your progress syncs.' : 'In Safari, open FE Volt, tap Share, then Add to Home Screen. Use a sync code (above) so your progress follows you.'}</p></div>
-      <div class="card"><h3>Backup</h3><p class="small muted">Your progress syncs automatically when you're signed in. You can also copy a backup.</p><div class="row"><button class="btn ghost" id="bk">Copy backup</button><button class="btn ghost" id="rs">Restore</button><button class="btn ghost" id="rst" style="color:var(--bad)">Reset</button></div></div>`;
+      <div class="card"><h3>Backup</h3><p class="small muted">Your progress syncs automatically once sync is on. You can also copy a backup.</p><div class="row"><button class="btn ghost" id="bk">Copy backup</button><button class="btn ghost" id="rs">Restore</button><button class="btn ghost" id="rst" style="color:var(--bad)">Reset</button></div></div>`;
+    $('#view').insertAdjacentHTML('beforeend', `<p class="small muted" style="text-align:center;margin:4px 0 24px">FE Volt v${APP_VERSION}</p>`);
     bindAccount();
     $('#bf').onclick = () => { if (S.gems < 50 || S.frz >= 2) return; S.gems -= 50; S.frz++; save(); render(); toast('Streak freeze ready.'); };
     $('#bh').onclick = () => { if (S.gems < 100) return; S.gems -= 100; S.hearts = MAXH; S.hT = Date.now(); save(); render(); toast('Hearts refilled.'); };

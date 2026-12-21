@@ -1,12 +1,25 @@
 # FE Volt — notes for Claude
 
+**Start here:** read `PROJECT_NOTES.md` (full handoff: structure, data model, decisions, release steps) and the top of
+`CHANGELOG.md` before changing anything.
+
+## On every change (the owner asked for this, same as Weekly Focus Tracker)
+- `git pull --rebase` before you start and again before you push; the owner may also work from other sessions.
+- Bump `APP_VERSION` in `app.js` and `VERSION` in `sw.js` (`fevolt-vX.Y.Z`): patch for fixes, minor for features.
+- Add a dated entry for that version at the top of `CHANGELOG.md`.
+- Update `PROJECT_NOTES.md` so a fresh session has the whole picture (version, files, data model, decisions, known issues).
+- Update `README.md` whenever a user would notice the change (features, install, sync).
+- Commit as the owner (see Commits below), push to `main`, tag `vX.Y.Z` for releases, and confirm the Pages deploy and
+  that the live page renders in a real browser (jsdom can't see layout bugs).
+
+## Details
 - Primary form: a standalone static PWA on GitHub Pages (SETUP.md), mirroring Chimpinski/Weekly-Focus-Tracker. Default sync
   is a no-account sync code stored on textdb.online (key `fev` + code body); sync always merges with `merge()`, never
   replaces, so a stale or empty copy can't wipe progress. Supabase is used instead only when `config.js` has a URL and anon key. Never ask for or commit a service_role/secret key. Bump `VERSION` in `sw.js`
   whenever app files change, and add any new app file to its APP list.
 - The same code also runs as a Claude artifact (secondary):
 
-- Live app: Claude artifact slug `f9fd15ee-d6b5-4dbc-998b-84d4e0e4c5c8` (https://claude.ai/artifact/XsSY7WLqM9T5q8BUfstN23), owned by the repo owner.
+- Artifact copy: Claude artifact slug `f9fd15ee-d6b5-4dbc-998b-84d4e0e4c5c8` (https://claude.ai/artifact/XsSY7WLqM9T5q8BUfstN23), owned by the repo owner.
 - Publish a single file: run `node build.js`, copy `dist/index.html` into the session's working folder, and
   `publish_files` it as `index.html` with mode "replace". (The multi-file version showed a blank page in the
   Claude iOS app, so the app ships as one self-contained file.)
