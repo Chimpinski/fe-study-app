@@ -9,7 +9,7 @@
 - Add a dated entry for that version at the top of `CHANGELOG.md`.
 - Update `PROJECT_NOTES.md` so a fresh session has the whole picture (version, files, data model, decisions, known issues).
 - Update `README.md` whenever a user would notice the change (features, install, sync).
-- Commit as the owner (see Commits below), push to `main`, tag `vX.Y.Z` for releases, and confirm the Pages deploy and
+- Commit as the owner (see Commits below), push to `main`, tag `vX.Y.Z` for releases (cloud sessions can't push tags; skip it there), and confirm the Pages deploy and
   that the live page renders in a real browser (jsdom can't see layout bugs).
 
 ## Details

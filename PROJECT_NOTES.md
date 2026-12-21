@@ -86,7 +86,8 @@ No framework and no build step for the web app. Hand-written HTML, CSS and vanil
 4. Add a `## [X.Y.Z] - YYYY-MM-DD` section at the top of `CHANGELOG.md` (under _Unreleased_).
 5. Update this file (version, structure, data model, decisions) and `README.md` for anything a user would notice.
 6. Commit as the owner. Subject `vX.Y.Z: short summary` for releases (or an imperative line for small fixes), a short body, and the `Co-Authored-By` footer.
-7. `git push origin main`, then `git tag -a vX.Y.Z -m "..."` and `git push origin vX.Y.Z`.
+7. `git push origin main`, then `git tag -a vX.Y.Z -m "..."` and `git push origin vX.Y.Z`. Claude's cloud sessions can't push tags (the push is cut off), so a session there skips the tag; a session on the owner's computer can add missing tags later. No tags exist yet (v1.0.0 is untagged).
+   Docs-only commits (notes, README typos) don't need a version bump.
 8. Confirm the Pages deploy (`gh api repos/Chimpinski/fe-study-app/actions/runs?per_page=1`) and that the live page renders.
 9. Optional: `node build.js` and republish `dist/index.html` to the Claude artifact slug with the current base version.
 - The repo must stay **public** for free GitHub Pages. Don't rewrite or force-push history unless the owner asks.
