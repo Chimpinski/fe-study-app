@@ -6,11 +6,33 @@ project uses [semantic versioning](https://semver.org/).
 
 > **Releasing:** add the new version's notes under a `## [x.y.z] - YYYY-MM-DD`
 > heading at the top (below _Unreleased_), bump `APP_VERSION` in `app.js` and
-> `VERSION` in `sw.js` to match, update `PROJECT_NOTES.md`, then push and tag `vx.y.z`.
+> `VERSION` in `sw.js` to match, update `PROJECT_NOTES.md`, then push to `main`.
+> The **Build iPhone app** workflow then builds the IPA and publishes release `vx.y.z` (with its tag) by itself.
 
 ## [Unreleased]
 
 _Nothing yet._
+
+## [1.1.0] - 2026-12-21
+
+### Added
+- **FE Volt as an iPhone app.** Every new version is built as an unsigned `.ipa` (Capacitor, bundle ID
+  `com.chimpinski.fevolt`) and published as a GitHub release, the same way Weekly Focus Tracker ships. Pushing a new
+  `APP_VERSION` to `main` is enough: the workflow makes the release and its tag.
+- **Flarestore source** at https://chimpinski.github.io/fe-study-app/source.json listing FE Volt and Weekly Focus
+  Tracker. Add it once in Flarestore and new versions of both apps show up as updates. It's rebuilt from both repos'
+  releases after each FE Volt release and every 3 hours.
+- **Study reminders** (Profile → Study reminders) in the iPhone app. Pick a time, and on any day you haven't studied
+  yet Volt sends a notification then, plus a last call at 10 pm while your streak is alive. After ten days away it eases
+  off to every third day. They're scheduled on the phone, so they fire while the app is closed, with no server.
+- **96 reminder lines.** Volt roasts and berates you, and now also desperately begs. Lines are dealt from a shuffled
+  deck per mood, so you don't see a line again until you've seen the rest of that mood.
+
+### Changed
+- The reminders first built in a Claude Code session (branch `claude/peaceful-wozniak-5nn2ys`) used web push from an
+  hourly GitHub Actions job and a secret key. They now run as on-phone notifications in the iPhone app instead, so
+  there's no job, no secret and no reminder list on textdb. The web version explains that reminders come with the
+  iPhone app.
 
 ## [1.0.0] - 2026-12-20
 

@@ -6,7 +6,7 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const COURSE = 'https://courses.electricalfereview.com/courses/electrical-and-computer-fe-exam';
   const COLORS = [['#2f6bff', '#1d4fd1'], ['#12a594', '#0b7c6f'], ['#f07d19', '#c25f08'], ['#7c5cff', '#5a3ad6'], ['#e54d8a', '#bb2f68'], ['#2a9d4b', '#1c7636'], ['#d39b00', '#a87b00'], ['#0d97c7', '#0a7399']];
-  const APP_VERSION = '1.0.0'; // keep in step with CHANGELOG.md and sw.js VERSION
+  const APP_VERSION = '1.1.0'; // keep in step with CHANGELOG.md and sw.js VERSION
   const HOUR = 3600e3, HEART_MS = 4 * HOUR, MAXH = 5;
 
   /* ---------- icons ---------- */
@@ -53,7 +53,7 @@
 
   /* ---------- state ---------- */
   const LS = 'fevolt.v1';
-  const fresh = () => ({ v: 1, upd: 0, created: today(), goal: 30, sk: {}, gn: {}, xp: {}, sec: {}, gems: 100, hearts: MAXH, hT: Date.now(), heartsOn: true, sound: true, frz: 1, frzDays: [], frzChk: '', tested: {}, miss: [], q: null, ach: {}, lg: { wk: '', tier: 0, hist: [] }, lessons: 0, perfect: 0, firsts: 0, exam: null, exams: [], seen: {}, rem: [] });
+  const fresh = () => ({ v: 1, upd: 0, created: today(), goal: 30, sk: {}, gn: {}, xp: {}, sec: {}, gems: 100, hearts: MAXH, hT: Date.now(), heartsOn: true, sound: true, frz: 1, frzDays: [], frzChk: '', tested: {}, miss: [], q: null, ach: {}, lg: { wk: '', tier: 0, hist: [] }, lessons: 0, perfect: 0, firsts: 0, exam: null, exams: [], seen: {} });
   let S = fresh();
   try { const raw = localStorage.getItem(LS); if (raw) S = Object.assign(fresh(), JSON.parse(raw)); } catch (e) { /* private mode */ }
 
@@ -70,7 +70,6 @@
     out.tested = { ...old.tested, ...out.tested }; out.ach = { ...old.ach, ...out.ach }; out.seen = { ...old.seen, ...out.seen };
     out.lessons = Math.max(out.lessons || 0, old.lessons || 0); out.perfect = Math.max(out.perfect || 0, old.perfect || 0); out.firsts = Math.max(out.firsts || 0, old.firsts || 0);
     const ex = new Map(); [...(old.exams || []), ...(out.exams || [])].forEach(e => ex.set(e.t, e)); out.exams = [...ex.values()].sort((x, y) => x.t - y.t).slice(-20);
-    out.rem = [...new Set([...(out.rem || []), ...(old.rem || [])])].slice(-10); // reminder devices, so any device can mark today as studied
     if (old.q && out.q && old.q.day === out.q.day) { for (const k in old.q.p) out.q.p[k] = Math.max(out.q.p[k] || 0, old.q.p[k]); out.q.got = [...new Set([...(out.q.got || []), ...(old.q.got || [])])]; }
     return out;
   }
@@ -207,91 +206,68 @@
     const f = $('#sc-form'); if (f) f.onsubmit = async e => { e.preventDefault(); $('#sc-msg').textContent = 'Connecting…'; const err = await connectCode($('#sc-in').value); if (err) $('#sc-msg').textContent = err; else toast('Connected. Progress from both devices is combined.'); };
   }
 
-  /* ---------- study reminders: push notifications for the Home Screen app ----------
-     Each device that turns reminders on adds its push subscription, reminder hour, time zone, last study day and
-     streak to one shared list on textdb.online. .github/remind.js runs hourly on GitHub Actions and sends a roast
-     (roasts.js) to every device that hasn't studied by its hour. S.rem lists those devices' ids and syncs with the
-     rest of the progress, so studying on any synced device marks the day as done for all of them. */
-  const REM_KEY = 'fevoltremind', REM_LS = 'fevolt-remind';
+  /* ---------- study reminders: notifications scheduled on the phone by the iPhone app ----------
+     In the iPhone app (Capacitor build, see .github/workflows/build-ipa.yml) Capacitor's LocalNotifications plugin is
+     at window.Capacitor.Plugins. reminders.js works out the next 30 days of reminders from the last study day and the
+     streak, and remApply() cancels the old set and schedules the new one whenever progress changes or the app opens.
+     They fire while the app is closed, with no server. A web page can't do that on iPhone, so the web version only
+     explains where reminders live. Settings are per device (localStorage), outside the synced progress. */
+  const REM_LS = 'fevolt-remind', REM_LINES = 'fevolt-remind-lines', REM_TEST = 3000;
   const remLocal = () => { try { return JSON.parse(localStorage.getItem(REM_LS) || '{}') || {}; } catch (e) { return {}; } };
   const remStore = o => { try { localStorage.setItem(REM_LS, JSON.stringify(o)); } catch (e) { } };
-  const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const isStandalone = () => navigator.standalone === true || !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  const remLines = () => { try { return JSON.parse(localStorage.getItem(REM_LINES) || '{}') || {}; } catch (e) { return {}; } };
+  const remLinesSave = o => { try { localStorage.setItem(REM_LINES, JSON.stringify(o)); } catch (e) { } };
+  function native() { // the LocalNotifications plugin when running as the iPhone app, else null
+    const C = window.Capacitor;
+    if (!C || !C.Plugins || !C.Plugins.LocalNotifications) return null;
+    if (typeof C.isNativePlatform === 'function' && !C.isNativePlatform()) return null;
+    return C.Plugins.LocalNotifications;
+  }
+  let remPerm = '';  // 'granted', 'denied' or 'prompt' once checked
   function remStatus() {
     if (window.claude) return 'claude';
-    if (!CFG.vapidPublicKey) return 'nocfg';
-    if (!('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window)) return isIOS() && !isStandalone() ? 'homescreen' : 'unsupported';
-    if (Notification.permission === 'denied') return 'denied';
+    if (!native()) return 'web';
+    if (remPerm === 'denied') return 'denied';
     return remLocal().on ? 'on' : 'off';
   }
   const lastStudy = () => Object.keys(S.xp).filter(d => S.xp[d] > 0).sort().pop() || '';
-  const tz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) { return 'UTC'; } };
-  const b64u = s => { const b = atob((s + '='.repeat((4 - s.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };
-  async function remEdit(fn) { // read the shared list, change it, write it back (skipped when fn returns false)
-    const r = await fetch(CODE_BASE + REM_KEY, { cache: 'no-store' }); if (!r.ok) throw new Error('reminders ' + r.status);
-    let reg = null; try { reg = JSON.parse((await r.text()) || 'null'); } catch (e) { }
-    if (!reg || typeof reg !== 'object' || !reg.devs || typeof reg.devs !== 'object') reg = { v: 1, devs: {} };
-    if (fn(reg) === false) return;
-    const body = new URLSearchParams(); body.append('key', REM_KEY); body.append('value', JSON.stringify(reg));
-    const w = await fetch(CODE_BASE + 'update', { method: 'POST', body }); if (!w.ok) throw new Error('reminders ' + w.status);
+  let remT = 0, remSig = '';
+  function remSoon() { if (native()) { clearTimeout(remT); remT = setTimeout(() => remApply(), 1500); } }
+  async function remApply(force) {
+    const N = native(), R = window.FE_REMIND; if (!N || !R) return;
+    const me = remLocal(), sig = [today(), lastStudy(), streak(), me.on && remPerm !== 'denied' ? me.hour : '-'].join('|');
+    if (!force && sig === remSig) return;
+    remSig = sig;
+    let list = [];
+    if (me.on && remPerm !== 'denied') { const st = remLines(); list = R.schedule({ now: new Date(), hour: me.hour, last: lastStudy(), n: streak() }, st); remLinesSave(st); }
+    try { await N.cancel({ notifications: R.ALL_IDS.map(id => ({ id })) }); } catch (e) { }
+    if (list.length) {
+      try { await N.schedule({ notifications: list.map(x => ({ id: x.id, title: x.title, body: x.body, schedule: { at: x.at, allowWhileIdle: true } })) }); }
+      catch (e) { remSig = ''; }
+    }
   }
-  async function swReg() { // the service worker registration, or null if it never shows up
-    if (!navigator.serviceWorker.controller) navigator.serviceWorker.register('sw.js').catch(() => { });
-    return Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(() => r(null), 8000))]);
-  }
-  let remT = 0, remBusy = false;
-  function remSoon() { if (!window.claude && (S.rem || []).length) { clearTimeout(remT); remT = setTimeout(remSync, 2500); } }
-  async function remSync(force) { // push this device's study status (and its own subscription) to the shared list
-    if (remBusy || window.claude || !(S.rem || []).length) return;
-    const me = remLocal(), last = lastStudy(), n = streak(), sig = [last, n, me.on ? me.hour : '-', me.sub && me.sub.endpoint].join('|');
-    if (!force && me.sig === sig) return;
-    remBusy = true;
-    try {
-      await remEdit(reg => {
-        let changed = false;
-        for (const id of S.rem) { const d = reg.devs[id]; if (d && id !== me.id && (d.last !== last || d.n !== n) && last >= (d.last || '')) { d.last = last; d.n = n; changed = true; } }
-        if (me.on && me.id && me.sub) { reg.devs[me.id] = { sub: me.sub, hour: me.hour, tz: tz(), last, n, upd: Date.now() }; changed = true; }
-        return changed;
-      });
-      const now = remLocal(); now.sig = sig; remStore(now);
-    } catch (e) { /* offline: try again after the next answer */ }
-    remBusy = false;
-  }
-  async function remCheck() { // on launch: clear the icon badge and make sure the subscription is still alive
-    try { if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => { }); } catch (e) { }
-    const me = remLocal(); if (remStatus() !== 'on') { remSoon(); return; }
-    try {
-      const reg = await swReg(); if (!reg) return;
-      let sub = await reg.pushManager.getSubscription();
-      if (!sub && Notification.permission === 'granted') sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(CFG.vapidPublicKey) }).catch(() => null);
-      if (!sub) { me.on = false; remStore(me); if (VIEW === 'me' && !SESS) render(); return; }
-      const js = sub.toJSON(); if (!me.sub || me.sub.endpoint !== js.endpoint) { me.sub = js; remStore(me); }
-      if (!S.rem.includes(me.id)) { S.rem.push(me.id); save(); }
-      remSync();
-    } catch (e) { }
+  async function remCheck() { // on launch: read the permission and refresh what's scheduled
+    const N = native(); if (!N) return;
+    try { const p = await N.checkPermissions(); remPerm = (p && p.display) || ''; } catch (e) { }
+    if (VIEW === 'me' && !SESS) render();
+    remApply(true);
   }
   async function remEnable(hour) {
-    const perm = await Notification.requestPermission(); // must be the first await: iOS only asks from a tap
-    if (perm !== 'granted') return perm === 'denied' ? 'Notifications are blocked. Allow them in Settings, then try again.' : 'Volt needs permission to send notifications. Tap the button again and choose Allow.';
-    const reg = await swReg(); if (!reg) return 'The app\'s offline helper isn\'t running yet. Close FE Volt, open it again from the Home Screen, and retry.';
-    let sub;
-    try { sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(CFG.vapidPublicKey) }); }
-    catch (e) { return 'Couldn\'t sign up for notifications: ' + (e && e.message || e); }
-    const me = remLocal(); me.id = me.id || genCode().slice(4).replace(/-/g, '').toLowerCase(); me.on = true; me.hour = hour; me.sub = sub.toJSON(); me.sig = ''; remStore(me);
-    if (!S.rem.includes(me.id)) S.rem.push(me.id);
-    save(); clearTimeout(remT);
-    try { await remSync(true); if (remLocal().sig === '') throw 0; } catch (e) { return 'Reminders are on, but the reminder list couldn\'t be reached. It will retry when you\'re back online.'; }
+    const N = native(); if (!N) return 'Reminders only work in the FE Volt iPhone app.';
+    let p; try { p = await N.requestPermissions(); } catch (e) { return 'Couldn\'t ask for permission: ' + (e && e.message || e); }
+    remPerm = (p && p.display) || '';
+    if (remPerm !== 'granted') return remPerm === 'denied' ? 'Notifications are blocked. Turn them on in iPhone Settings → Notifications → FE Volt, then try again.' : 'Volt needs permission to send notifications. Tap the button again and choose Allow.';
+    const me = remLocal(); me.on = true; me.hour = hour; remStore(me);
+    await remApply(true);
     return null;
   }
-  async function remDisable() {
-    const me = remLocal(); me.on = false; me.sig = ''; remStore(me);
-    try { const reg = await swReg(); const sub = reg && await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch (e) { }
-    try { await remEdit(reg => { if (!reg.devs[me.id]) return false; delete reg.devs[me.id]; }); } catch (e) { }
-  }
+  async function remDisable() { const me = remLocal(); me.on = false; remStore(me); await remApply(true); }
   async function remTest() {
-    const reg = await swReg(); if (!reg) return toast('The app\'s offline helper isn\'t running yet. Reopen FE Volt and try again.');
-    const roasts = window.FE_ROASTS, st = streak(), m = roasts ? roasts.roast(st ? 'risk' : 'fresh', st, 0) : { title: 'FE Volt', body: 'Time to study.' };
-    try { await reg.showNotification(m.title, { body: m.body, icon: 'icons/icon-192.png', tag: 'fevolt-test', data: { url: './' } }); toast('Sent. Check your notifications.'); } catch (e) { toast('Couldn\'t show a notification: ' + (e && e.message || e)); }
+    const N = native(), RO = window.FE_ROASTS; if (!N) return;
+    const st = remLines(); st.decks = st.decks || {};
+    const n = streak(), m = RO ? RO.next(n ? 'risk' : 'fresh', n, 0, st.decks) : { title: 'FE Volt', body: 'Time to study.' }; remLinesSave(st);
+    try { await N.schedule({ notifications: [{ id: REM_TEST, title: m.title, body: m.body, schedule: { at: new Date(Date.now() + 5000) } }] }); toast('Test coming in 5 seconds. Lock your phone to see it like a real one.'); }
+    catch (e) { toast('Couldn\'t schedule a notification: ' + (e && e.message || e)); }
   }
   const hourName = h => (h % 12 || 12) + (h < 12 ? ' am' : ' pm');
   function remCard() {
@@ -299,21 +275,19 @@
     if (st === 'claude') return '';
     const pickHour = `<div class="toggle"><label for="rm-h">Remind me at</label><select id="rm-h">${Array.from({ length: 17 }, (_, i) => i + 6).map(h => `<option value="${h}" ${h === hour ? 'selected' : ''}>${hourName(h)}</option>`).join('')}</select></div>`;
     const body = {
-      nocfg: '<p class="small muted">Reminders aren\'t set up on this copy of the app.</p>',
-      unsupported: '<p class="small muted">This browser can\'t show reminders. On iPhone, add FE Volt to your Home Screen from Safari and turn them on there.</p>',
-      homescreen: '<p class="small">To get reminders on iPhone: in Safari tap <b>Share</b>, then <b>Add to Home Screen</b>. Open FE Volt from the Home Screen icon and turn reminders on here. (Needs iOS 16.4 or later.)</p>',
+      web: '<p class="small muted">Study reminders come with the FE Volt iPhone app, which schedules them on your phone. A web page can\'t send them while it\'s closed.</p>',
       denied: '<p class="small">Notifications are blocked for FE Volt. Turn them on in iPhone <b>Settings → Notifications → FE Volt</b>, then come back here.</p>',
-      off: `<p class="small muted">If you haven't studied by your chosen time, Volt sends you a notification. If your streak is on the line, there's a last call at 10 pm. Volt is not nice about it.</p>${pickHour}<button class="btn wide" id="rm-on" style="margin-top:10px">Turn on reminders</button><p class="small" id="rm-msg" style="margin:8px 0 0"></p>`,
-      on: `<p class="small muted">Volt checks in at your chosen time on any day you haven't studied yet, with a last call at 10 pm while your streak is alive. Studying on any synced device counts.</p>${pickHour}<div class="row" style="margin-top:10px"><button class="btn ghost" id="rm-test">Send a test</button><button class="btn ghost" id="rm-off">Turn off</button></div><p class="small" id="rm-msg" style="margin:8px 0 0"></p>`,
+      off: `<p class="small muted">If you haven't studied by your chosen time, Volt sends you a notification. If your streak is on the line, there's a last call at 10 pm. Volt roasts you, then begs.</p>${pickHour}<button class="btn wide" id="rm-on" style="margin-top:10px">Turn on reminders</button><p class="small" id="rm-msg" style="margin:8px 0 0"></p>`,
+      on: `<p class="small muted">Volt checks in at your chosen time on any day you haven't studied yet, with a last call at 10 pm while your streak is alive. If you study on another device, open FE Volt here once so it knows.</p>${pickHour}<div class="row" style="margin-top:10px"><button class="btn ghost" id="rm-test">Send a test</button><button class="btn ghost" id="rm-off">Turn off</button></div><p class="small" id="rm-msg" style="margin:8px 0 0"></p>`,
     }[st];
     return `<div class="card"><h3>Study reminders</h3>${body}</div>`;
   }
   function bindRem() {
     const msg = t => { const el = $('#rm-msg'); if (el) el.textContent = t; };
-    const on = $('#rm-on'); if (on) on.onclick = async () => { on.disabled = true; msg('Asking for permission…'); const err = await remEnable(+$('#rm-h').value); if (err) { msg(err); on.disabled = false; if (remLocal().on) render(); } else { render(); toast('Reminders on. Volt will be watching.'); } };
+    const on = $('#rm-on'); if (on) on.onclick = async () => { on.disabled = true; msg('Asking for permission…'); const err = await remEnable(+$('#rm-h').value); if (err) { msg(err); on.disabled = false; } else { render(); toast('Reminders on. Volt will be watching.'); } };
     const off = $('#rm-off'); if (off) off.onclick = async () => { off.disabled = true; await remDisable(); render(); toast('Reminders off. Volt is sulking.'); };
     const te = $('#rm-test'); if (te) te.onclick = remTest;
-    const h = $('#rm-h'); if (h && remLocal().on) h.onchange = () => { const me = remLocal(); me.hour = +h.value; remStore(me); remSync(true); toast('Reminder time set to ' + hourName(me.hour) + '.'); };
+    const h = $('#rm-h'); if (h && remLocal().on) h.onchange = () => { const me = remLocal(); me.hour = +h.value; remStore(me); remApply(true); toast('Reminder time set to ' + hourName(me.hour) + '.'); };
   }
 
   /* ---------- derived ---------- */
@@ -734,7 +708,7 @@
     daily(); checkAch(); render(); flushNotes();
     if (data.sess && data.sess.items && data.sess.items.length) { SESS = data.sess; SESS.phase = 'ask'; SESS.tries = 0; SESS.sel = null; SESS.removed = []; drawSession(); }
     setTimeout(initSync, 0); setTimeout(remCheck, 0);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) { try { if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => { }); } catch (e) { } } });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) remSoon(); }); // a new day or progress synced from another device
   }
   FE.debugQ = () => SESS && curQ(); // used by the UI test script
   let booted = false;

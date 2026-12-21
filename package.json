@@ -1,0 +1,15 @@
+{
+  "name": "fe-volt",
+  "version": "1.1.0",
+  "private": true,
+  "description": "FE Volt: Duolingo-style practice for the FE Electrical and Computer exam. This file is only for the iPhone app build (Capacitor); the web app needs no install.",
+  "dependencies": {
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/ios": "^6.2.0",
+    "@capacitor/local-notifications": "^6.1.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^6.2.0"
+  }
+}

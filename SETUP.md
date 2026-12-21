@@ -23,25 +23,22 @@ doesn't guarantee how long it keeps data (every device keeps its own full copy, 
 
 Open the address in **Safari**, tap **Share**, then **Add to Home Screen**. It works offline after the first load.
 
-## Study reminders (notifications)
+## iPhone app (study reminders) and the Flarestore source
 
-On an iPhone (iOS 16.4 or later) only the Home Screen app can get notifications, not a Safari tab. To turn them on, open
-FE Volt from its Home Screen icon, go to **Profile → Study reminders**, pick a time and tap **Turn on reminders**.
-If you haven't studied by then, Volt sends a (rude) reminder. While your streak is alive there's also a last call at 10 pm.
-Studying on any device that shares your sync code counts.
+The web app can't send reminders on iPhone while it's closed, so FE Volt also ships as an iPhone app (an unsigned
+`.ipa`, built by `.github/workflows/build-ipa.yml`). The app schedules Volt's reminders on the phone itself.
 
-The reminders are sent by a GitHub Actions job (`.github/workflows/reminders.yml`) that runs every hour. It needs one
-secret, set once:
-
-1. On github.com open **fe-study-app → Settings → Secrets and variables → Actions → New repository secret**.
-2. Name it `VAPID_PRIVATE_KEY` and paste the private key that pairs with `vapidPublicKey` in `config.js`. Never commit it.
-3. The job runs from `main`. To try it right away, open **Actions → Study reminders → Run workflow**.
-
-To use a new key pair, run `npx web-push generate-vapid-keys`, put the public key in `config.js` and the private key in
-the secret. Everyone then has to turn reminders on again. The reminder list lives on textdb.online, like sync codes. It
-holds each device's notification address, reminder time, time zone, last study day and streak, but no progress.
-GitHub pauses scheduled jobs in repos with no commits for 60 days. The job tries to keep itself switched on, but if
-reminders stop, check the Actions tab.
+- **Releases happen by themselves.** Every push to `main` checks `APP_VERSION` in `app.js`. If there's no GitHub
+  release `v<APP_VERSION>` yet, the workflow builds the IPA on a macOS runner and publishes the release with
+  `FEVolt-unsigned.ipa` attached (the workflow creates the tag, so no one needs to push tags).
+- **Flarestore source:** `https://chimpinski.github.io/fe-study-app/source.json`, in the AltStore source format that
+  Flarestore reads. It lists FE Volt and Weekly Focus Tracker with every released version.
+  `.github/workflows/source.yml` rebuilds it from both repos' GitHub releases after each FE Volt release, every 3 hours
+  (to pick up new tracker releases) and on demand (**Actions → Update app source → Run workflow**). The script is
+  `.github/make-source.js`.
+- **Install:** in Flarestore, add the source URL above, then install FE Volt from it. Updates show up there.
+- **Reminders:** in the app, **Profile → Study reminders**, pick a time and tap **Turn on reminders**. The next 30 days
+  are scheduled on the phone and refreshed every time the app opens or you study.
 
 ## Optional: account sync with Supabase instead of codes
 

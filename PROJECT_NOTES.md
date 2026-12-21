@@ -12,7 +12,9 @@ weak topics, and timed practice exams mirror the real CBT.
 - **Repo:** https://github.com/Chimpinski/fe-study-app (public, default branch `main`)
 - **Live PWA:** https://chimpinski.github.io/fe-study-app/ (GitHub Pages, serves `main` root, redeploys on every push)
 - **Secondary copy:** a Claude artifact, slug `f9fd15ee-d6b5-4dbc-998b-84d4e0e4c5c8`, built with `node build.js`
-- **Current version:** v1.0.0
+- **Current version:** v1.1.0
+- **iPhone app:** unsigned IPA built by `.github/workflows/build-ipa.yml` and published as GitHub release `vX.Y.Z` on every new `APP_VERSION` pushed to `main`. Bundle ID `com.chimpinski.fevolt`.
+- **Flarestore source:** https://chimpinski.github.io/fe-study-app/source.json (AltStore source format), listing FE Volt and Weekly Focus Tracker.
 - **Git identity:** commits are authored as the owner ("Ali"), with `Co-Authored-By: Claude <model> <noreply@anthropic.com>` as the last line. See `CLAUDE.md`.
 - **Study source the owner uses alongside it:** electricalfereview.com (free program). Its chapters 1–17 match the 17 NCEES knowledge areas one to one.
 
@@ -24,6 +26,12 @@ No framework and no build step for the web app. Hand-written HTML, CSS and vanil
 - `units1.js` … `units4.js` — the 17 units. Each unit: `{n, id, title, q, mid, ch, industry, skills:[{id, name, ref, tip, g:[generators], cq:[concept items]}]}`.
 - `app.js` — the app shell (one IIFE): state, sync, path, sessions, spaced repetition, streaks, quests, leagues, exams, views. `APP_VERSION` sits at the top.
 - `config.js` — optional Supabase URL and anon key (empty = no Supabase).
+- `roasts.js` — Volt's reminder lines (`FE_ROASTS`), six moods: `risk`, `late`, `miss1`, `miss3`, `miss7`, `fresh`, each with roast and begging lines (96 bodies). `next(kind, n, d, decks)` deals from a shuffled deck per mood, so no line repeats until the mood's deck is used up, and a new deck puts the last half used at the back.
+- `reminders.js` — `FE_REMIND.plan()` works out the next 30 days of reminder slots (local time) and `schedule()` attaches lines, keeping the line already given to a slot. Rules: chosen hour on days not yet studied; 10 pm last call while the streak is alive; after 10 missed days only every third day. Ids 1000+k (main) and 2000+k (last call), 3000 = test.
+- `package.json`, `capacitor.config.json` — only for the iPhone build (Capacitor 6 + `@capacitor/local-notifications`). Not used by the web app.
+- `.github/workflows/build-ipa.yml` — on push to `main`, if release `v<APP_VERSION>` doesn't exist: builds the IPA on macOS, publishes the release (the action creates the tag), then starts `source.yml`. Manual runs rebuild the current version.
+- `.github/workflows/source.yml` + `.github/make-source.py` — rebuild `source.json` from both repos' releases (reads version, build, bundle ID and min iOS from each IPA's Info.plist; IPAs already listed aren't downloaded again). Runs after each release, every 3 hours (for tracker releases) and by hand; commits as github-actions[bot] only when it changed.
+- `source.json` — the generated Flarestore source. Don't edit by hand.
 - `sw.js` — service worker. Network-first with `cache: 'no-cache'` for app files, cache-first for fonts. Bump `VERSION` (`fevolt-vX.Y.Z`) on every release and add any new app file to `APP`.
 - `manifest.webmanifest`, `icons/` — Home Screen install. `.nojekyll` — Pages serves files as they are.
 - `vendor/supabase.js` (+ chunk) — supabase-js 2.49.1, only loaded when `config.js` is filled in.
@@ -48,6 +56,7 @@ No framework and no build step for the web app. Hand-written HTML, CSS and vanil
 - `q` — today's 3 quests `{day, ids, p, got}`; `ach` — achievements; `lg` — league `{wk, tier, hist}` (10 tiers, 19 computer rivals, top 5 move up, bottom 5 down)
 - `lessons`, `perfect`, `firsts`, `exam` (paused exam in progress), `exams` (last 20 results), `seen`
 - Separate key `fevolt-sync-code` holds the sync code (`FEV-XXXX-XXXX-XXXX`).
+- Per-device keys outside `S` (not synced): `fevolt-remind` `{on, hour}` and `fevolt-remind-lines` `{decks, given}` (line decks and the lines given to scheduled slots).
 - `merge(a, b)` combines two copies: newer settings win, progress takes the best of both. It is used on every pull. Never replace state with a remote copy directly.
 
 ## Features
@@ -57,6 +66,7 @@ No framework and no build step for the web app. Hand-written HTML, CSS and vanil
 - Hearts, gems, streak with freezes, daily quests, achievements, weekly leagues.
 - Timed exams: mini 20 q / 58 min, half 55 q / 160 min, full 110 q / 320 min (the real CBT pace), with pause and resume, flags, a question grid, and results by topic.
 - Profile: readiness estimate, XP chart, streak calendar, shop, achievements, settings, sync, exam-day kit, backup copy and restore.
+- Study reminders (iPhone app only): Profile → Study reminders. `remApply()` cancels all reminder ids and schedules the new plan whenever progress is saved, the app opens or comes back to the front. Studying on another device only counts once the phone's app has been opened and synced. The web and artifact versions show an explanation instead (web) or nothing (artifact).
 - Sync: in the Claude artifact it uses the artifact database; on the web it uses a sync code on textdb.online (key `fev` + the 12-character body, lowercased; form-encoded POST to avoid a CORS preflight); Supabase only if `config.js` is filled in. Pull before push, always merge.
 
 ## Key decisions & tradeoffs
@@ -68,15 +78,20 @@ No framework and no build step for the web app. Hand-written HTML, CSS and vanil
 - The artifact build is one self-contained file, because the multi-file version showed a blank page in the Claude iOS app.
 - Never commit a Supabase service_role or secret key. The anon key is the only key that ever goes in `config.js`, and the owner pastes it in by hand.
 
+- **Reminders are local notifications in the iPhone app, not web push.** iOS can't schedule a notification from a closed web app. A Claude Code session first built web push (hourly GitHub Actions job, VAPID key, device list on textdb, branch `claude/peaceful-wozniak-5nn2ys`); the owner chose the IPA route instead, so that job was dropped. The branch is left as it is for reference.
+- **Releases come from the workflow, not tags pushed by hand**, because cloud sessions can't push tags. The workflow's GITHUB_TOKEN creates the tag with the release.
+
 ## Known issues / unfinished
 - No calculator chosen yet. Problems assume an NCEES-approved scientific calculator (TI-36X Pro or Casio fx-991EX are typical).
 - Leagues use computer rivals only.
 - No README screenshots yet (Weekly Focus Tracker has a preview table). Add some when a real browser is available.
+- The iPhone build and reminders are untested on a real phone by Claude: check that notifications arrive, and that sync codes work in the app (textdb requests come from the `capacitor://localhost` origin, the same as Weekly Focus Tracker's IPA).
 - Not yet tested on a real iPhone by Claude. The owner confirmed the earlier blank page on iPhone and Windows Edge before v1.0.0.
 
 ## Verifying changes
 - `node test/run.js 300` must report 0 problems. Read `node test/dump.js <seed> <unitId>` for any unit you touched.
-- `node test/ui.js .`, `node test/sync.js .`, `node test/synccode.js .` (jsdom) must end with no errors.
+- `node test/ui.js .`, `node test/sync.js .`, `node test/synccode.js .` and `node test/remind.js .` (jsdom) must end with no errors.
+- `python3 .github/make-source.py /tmp/source.json` should list both apps.
 - jsdom has no layout. For anything visual, open the page in a real browser (serve the folder with `python -m http.server` and use headless Edge or Chrome, or check the live Pages site after the deploy finishes). GitHub Pages caches for about 10 minutes, so add `?v=<anything>` to bypass the cache when checking a fresh deploy.
 
 ## Releasing & updating GitHub (exact)
@@ -86,8 +101,8 @@ No framework and no build step for the web app. Hand-written HTML, CSS and vanil
 4. Add a `## [X.Y.Z] - YYYY-MM-DD` section at the top of `CHANGELOG.md` (under _Unreleased_).
 5. Update this file (version, structure, data model, decisions) and `README.md` for anything a user would notice.
 6. Commit as the owner. Subject `vX.Y.Z: short summary` for releases (or an imperative line for small fixes), a short body, and the `Co-Authored-By` footer.
-7. `git push origin main`, then `git tag -a vX.Y.Z -m "..."` and `git push origin vX.Y.Z`. Claude's cloud sessions can't push tags (the push is cut off), so a session there skips the tag; a session on the owner's computer can add missing tags later. No tags exist yet (v1.0.0 is untagged).
+7. `git push origin main`. Don't push tags: the **Build iPhone app** workflow sees the new `APP_VERSION`, builds the IPA, publishes release `vX.Y.Z` (creating the tag) and refreshes the Flarestore source. v1.0.0 has no tag or release; v1.1.0 is the first release.
    Docs-only commits (notes, README typos) don't need a version bump.
-8. Confirm the Pages deploy (`gh api repos/Chimpinski/fe-study-app/actions/runs?per_page=1`) and that the live page renders.
+8. Confirm the build (`gh api repos/Chimpinski/fe-study-app/actions/runs?per_page=5`), the release, the Pages deploy (`gh api repos/Chimpinski/fe-study-app/actions/runs?per_page=1`) and that the live page renders.
 9. Optional: `node build.js` and republish `dist/index.html` to the Claude artifact slug with the current base version.
 - The repo must stay **public** for free GitHub Pages. Don't rewrite or force-push history unless the owner asks.

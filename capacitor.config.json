@@ -1,0 +1,9 @@
+{
+  "appId": "com.chimpinski.fevolt",
+  "appName": "FE Volt",
+  "webDir": "www",
+  "backgroundColor": "#ffffff",
+  "ios": {
+    "contentInset": "never"
+  }
+}

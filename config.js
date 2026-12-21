@@ -5,7 +5,4 @@
 window.FE_CONFIG = {
   supabaseUrl: '',
   supabaseAnonKey: '',
-  // Public half of the key that signs study-reminder notifications (safe to publish). The private half is the
-  // VAPID_PRIVATE_KEY secret in GitHub → Settings → Secrets and variables → Actions; see SETUP.md.
-  vapidPublicKey: 'BGFAZs7h_2QNwRXLdW5lWS-n6DkOmmZmHDhyUiOra9_ZPfF4p6Kbam1jIln1azsOiiu0NwfVwmJZn1FRx54fJ_s',
 };

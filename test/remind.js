@@ -1,73 +1,97 @@
-// node test/remind.js .  — study reminders: the hourly sender's schedule, and the app's on/off flow in jsdom
-// (a phone turns reminders on, a laptop sharing its sync code studies, and the sender then leaves the phone alone).
+// node test/remind.js .  — study reminders: the schedule rules in reminders.js, the no-repeat line picker in roasts.js,
+// and the reminder flow in jsdom with a fake iPhone (Capacitor LocalNotifications) and a plain browser.
 const { JSDOM } = require(process.env.JSDOM_PATH || 'jsdom'); const fs = require('fs'), path = require('path'); const dir = process.argv[2] || '.';
-const { plan, run } = require(path.resolve(dir, '.github/remind.js'));
+const RO = require(path.resolve(dir, 'roasts.js')), RE = require(path.resolve(dir, 'reminders.js'));
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } };
-const sub = { endpoint: 'https://web.push.apple.com/abc', keys: { p256dh: 'x', auth: 'y' } };
-const at = iso => new Date(iso);
-// Seattle is UTC−8 in December: 03:00Z on the 22nd is 19:00 on the 21st.
-const dev = o => ({ sub, hour: 19, tz: 'America/Los_Angeles', last: '2026-12-20', n: 12, ...o });
-ok(plan(dev(), null, at('2026-12-22T02:30:00Z')) === null, 'nothing before the chosen hour');
-ok((plan(dev(), null, at('2026-12-22T03:17:00Z')) || {}).kind === 'risk', 'streak-at-risk reminder at 7 pm');
-ok(plan(dev({ last: '2026-12-21' }), null, at('2026-12-22T03:17:00Z')) === null, 'nothing once studied today');
-ok(plan(dev(), { day: '2026-12-21', main: true }, at('2026-12-22T04:17:00Z')) === null, 'only one main reminder a day');
-ok((plan(dev(), { day: '2026-12-21', main: true }, at('2026-12-22T06:17:00Z')) || {}).kind === 'late', 'last call at 10 pm');
-ok(plan(dev(), { day: '2026-12-21', main: true, late: true }, at('2026-12-22T07:17:00Z')) === null, 'one last call');
-ok(plan(dev({ last: '2026-12-19' }), { day: '2026-12-21', main: true }, at('2026-12-22T06:17:00Z')) === null, 'no last call for a broken streak');
-ok((plan(dev(), { day: '2026-12-20', main: true, late: true }, at('2026-12-22T03:17:00Z')) || {}).kind === 'risk', 'yesterday\'s marks don\'t count today');
-ok((plan(dev({ last: '2026-12-18' }), null, at('2026-12-22T03:17:00Z')) || {}).kind === 'miss1', '2 days missed');
-ok((plan(dev({ last: '2026-12-16' }), null, at('2026-12-22T03:17:00Z')) || {}).kind === 'miss3', '4 days missed');
-ok((plan(dev({ last: '2026-12-02' }), null, at('2026-12-22T03:17:00Z')) || {}).kind === 'miss7', '18 days missed → every third day');
-ok(plan(dev({ last: '2026-12-01' }), null, at('2026-12-22T03:17:00Z')) === null, 'eased off on other days');
-ok((plan(dev({ last: '' }), null, at('2026-12-22T03:17:00Z')) || {}).kind === 'fresh', 'never studied');
-ok((plan(dev({ tz: 'Asia/Tokyo', last: '2026-12-21' }), null, at('2026-12-22T10:17:00Z')) || {}).kind === 'risk', 'time zones: 7 pm in Tokyo on the 22nd');
-ok(plan(dev({ tz: 'Not/AZone' }), null, at('2026-12-21T19:17:00Z')) !== undefined, 'bad time zone does not throw');
+const at = (d, h, m = 0) => { const [y, mo, da] = d.split('-').map(Number); return new Date(y, mo - 1, da, h, m); };
+const slots = o => RE.plan({ hour: 19, last: '2026-12-20', n: 12, ...o });
+const on = (list, day, slot) => list.find(s => s.day === day && s.slot === slot);
 
-const store = {}; let posts = 0;
-const fakeFetch = async (url, opt = {}) => { const u = String(url); if (opt.method === 'POST') { posts++; const b = opt.body; store[b.get('key')] = b.get('value'); return { ok: true, text: async () => 'ok' }; } return { ok: true, text: async () => store[u.replace('https://textdb.online/', '')] || '' }; };
-function pushMocks(w) {
-  const subs = { cur: null };
-  w.Notification = { permission: 'default', requestPermission: async () => (w.Notification.permission = 'granted') };
-  w.PushManager = function () { };
-  const shown = [];
-  const reg = { pushManager: { getSubscription: async () => subs.cur, subscribe: async o => { if (!(o.applicationServerKey instanceof w.Uint8Array) || o.applicationServerKey.length !== 65) throw new Error('bad key'); subs.cur = { toJSON: () => sub, endpoint: sub.endpoint, unsubscribe: async () => { subs.cur = null; return true; } }; return subs.cur; } }, showNotification: async (t, o) => shown.push([t, o.body]) };
-  Object.defineProperty(w.navigator, 'serviceWorker', { value: { controller: {}, ready: Promise.resolve(reg), register: async () => reg } });
-  Object.defineProperty(w.navigator, 'standalone', { value: true });
-  return shown;
+// --- schedule rules ---
+let p = slots({ now: at('2026-12-21', 9) });
+ok((on(p, '2026-12-21', 'main') || {}).kind === 'risk', 'streak-at-risk reminder today at 7 pm');
+ok(on(p, '2026-12-21', 'main').at.getHours() === 19, 'at the chosen hour');
+ok((on(p, '2026-12-21', 'late') || {}).at.getHours() === 22, 'last call at 10 pm while the streak is alive');
+ok((on(p, '2026-12-22', 'main') || {}).kind === 'miss1' && !on(p, '2026-12-22', 'late'), 'tomorrow, if still nothing: missed-a-day line and no last call');
+ok((on(p, '2026-12-25', 'main') || {}).kind === 'miss3', '4 days missed → miss3');
+ok((on(p, '2026-12-29', 'main') || {}).kind === 'miss7', '8 days missed → miss7');
+ok(on(p, '2026-12-30', 'main') && !on(p, '2026-12-31', 'main') && !on(p, '2027-01-01', 'main') && on(p, '2027-01-02', 'main') && on(p, '2027-01-05', 'main'), 'after ten days away, every third day');
+ok(p.length <= 64 && p.every(s => s.at > at('2026-12-21', 9)), 'under the iOS limit of 64, all in the future: ' + p.length);
+p = slots({ now: at('2026-12-21', 20) });
+ok(!on(p, '2026-12-21', 'main') && on(p, '2026-12-21', 'late'), 'past 7 pm: only the last call is left today');
+p = slots({ now: at('2026-12-21', 9), last: '2026-12-21', n: 13 });
+ok(!on(p, '2026-12-21', 'main') && !on(p, '2026-12-21', 'late'), 'nothing today once studied');
+ok((on(p, '2026-12-22', 'main') || {}).kind === 'risk' && on(p, '2026-12-22', 'late'), 'tomorrow: streak-at-risk and last call');
+p = slots({ now: at('2026-12-21', 9), last: '', n: 0 });
+ok((on(p, '2026-12-21', 'main') || {}).kind === 'fresh' && !on(p, '2026-12-21', 'late'), 'never studied → fresh lines, no last call');
+p = slots({ now: at('2026-12-21', 9), hour: 22 });
+ok(!on(p, '2026-12-21', 'late'), 'no separate last call when the reminder is already at 10 pm');
+p = slots({ now: at('2026-12-21', 9) });
+ok(new Set(p.map(s => s.id)).size === p.length && p.every(s => RE.ALL_IDS.includes(s.id)), 'ids are unique and cancellable');
+
+// --- lines: every mood has plenty, placeholders fill, no repeats until the deck is used up ---
+for (const [k, set] of Object.entries(RO.lines)) {
+  ok(set.b.length >= 8 && set.t.length >= 5, k + ' has enough lines: ' + set.b.length + ' bodies, ' + set.t.length + ' titles');
+  ok(set.b.some(b => /please|beg/i.test(b)), k + ' has begging lines');
+  const store = {}, seen = [];
+  for (let i = 0; i < set.b.length; i++) seen.push(RO.next(k, 5, 3, store).body);
+  ok(new Set(seen).size === set.b.length, k + ': a full round with no repeats');
+  ok(seen.every(s => !/\{[nd]\}/.test(s)), k + ': placeholders filled');
+  const again = [];
+  for (let i = 0; i < Math.floor(set.b.length / 2); i++) again.push(RO.next(k, 5, 3, store).body);
+  const recent = new Set(seen.slice(-Math.floor(set.b.length / 2)));
+  ok(again.every(s => !recent.has(s)), k + ': the next round starts with lines not used recently');
 }
-async function device(name, act) {
+console.log('reminder lines:', Object.values(RO.lines).reduce((a, s) => a + s.b.length, 0));
+const st = {}; const a1 = RE.schedule({ now: at('2026-12-21', 9), hour: 19, last: '2026-12-20', n: 12 }, st, RO);
+const a2 = RE.schedule({ now: at('2026-12-21', 12), hour: 19, last: '2026-12-20', n: 12 }, st, RO);
+ok(a1.length && a1.every((x, i) => x.body === a2[i].body && x.title === a2[i].title), 'rescheduling keeps the same line for the same slot');
+const bodies = a1.filter(x => x.kind === 'miss7').map(x => x.body); ok(new Set(bodies).size === bodies.length, 'no repeated line within one schedule');
+
+// --- the app in jsdom ---
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function fakeNative(w) {
+  const N = { pending: new Map(), perm: 'prompt' };
+  w.Capacitor = { isNativePlatform: () => true, Plugins: { LocalNotifications: {
+    checkPermissions: async () => ({ display: N.perm }),
+    requestPermissions: async () => { N.perm = 'granted'; return { display: 'granted' }; },
+    schedule: async ({ notifications }) => { notifications.forEach(n => { if (!n.schedule.at || typeof n.schedule.at.getTime !== 'function' || !n.title || !n.body) throw new Error('bad notification'); N.pending.set(n.id, n); }); },
+    cancel: async ({ notifications }) => { notifications.forEach(n => N.pending.delete(n.id)); },
+  } } };
+  return N;
+}
+async function device(name, native, act) {
   const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8').replace(/<script src="[^"]+"><\/script>/g, '').replace(/<script>\s*if \('serviceWorker'[\s\S]*?<\/script>/, '');
   const dom = new JSDOM(html, { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://' + name + '.test/' }); const w = dom.window; const errs = [];
-  w.addEventListener('error', e => errs.push(e.message)); w.scrollTo = () => { }; w.HTMLElement.prototype.scrollIntoView = function () { }; w.fetch = fakeFetch;
-  const shown = name === 'phone' ? pushMocks(w) : null;
-  for (const f of ['config.js', 'core.js', 'units1.js', 'units2.js', 'units3.js', 'units4.js', 'roasts.js', 'app.js']) w.eval(fs.readFileSync(path.join(dir, f), 'utf8'));
-  const sleep = ms => new Promise(r => setTimeout(r, ms)); await sleep(100); const out = await act(w, sleep, shown); await sleep(3200);
-  console.log(name, 'errors:', errs.length ? errs : 'none'); ok(!errs.length, name + ' errors'); return out;
+  w.addEventListener('error', e => errs.push(e.message)); w.scrollTo = () => { }; w.HTMLElement.prototype.scrollIntoView = function () { }; w.AudioContext = undefined;
+  w.fetch = async () => ({ ok: true, text: async () => '' });
+  const N = native ? fakeNative(w) : null;
+  for (const f of ['config.js', 'core.js', 'units1.js', 'units2.js', 'units3.js', 'units4.js', 'roasts.js', 'reminders.js', 'app.js']) w.eval(fs.readFileSync(path.join(dir, f), 'utf8'));
+  await sleep(100); await act(w, N); await sleep(200);
+  console.log(name, 'errors:', errs.length ? errs : 'none'); ok(!errs.length, name + ' errors');
 }
 const lesson = async w => { const d = w.document, $ = s => d.querySelector(s); d.querySelector('#nav [data-v="learn"]').click(); d.querySelector('[data-k]').click(); $('#go').click(); for (let g = 0; g < 100 && !$('#done'); g++) { if ($('#cont')) { $('#cont').click(); continue; } const q = w.FE.debugQ(); const ni = $('#numans'); if (ni) { ni.value = String(q.val / q.scale); ni.dispatchEvent(new w.Event('input')); } else d.querySelector(`.choice[data-i="${q.ans}"]`).click(); $('#chk').click(); } $('#done').click(); if (!$('#modal').hidden && $('#nok')) $('#nok').click(); };
-const reg = () => JSON.parse(store.fevoltremind || '{"devs":{}}');
+const card = d => [...d.querySelectorAll('.card h3')].find(h => h.textContent === 'Study reminders');
 (async () => {
-  let code, id;
-  await device('desktop-safari', async w => { const d = w.document; d.querySelector('#nav [data-v="me"]').click(); const card = [...d.querySelectorAll('.card h3')].find(h => h.textContent === 'Study reminders'); ok(card && /can't show reminders/.test(card.parentNode.textContent), 'browser without push explains why'); });
-  await device('phone', async (w, sleep, shown) => {
+  await device('browser', false, async w => { const d = w.document; d.querySelector('#nav [data-v="me"]').click(); const c = card(d); ok(c && /iPhone app/.test(c.parentNode.textContent) && !d.querySelector('#rm-on'), 'browser explains reminders come with the iPhone app'); });
+  await device('iphone', true, async (w, N) => {
     const d = w.document, $ = s => d.querySelector(s);
-    d.querySelector('#nav [data-v="me"]').click(); $('#sc-new').click(); await sleep(50); code = $('code.pill').textContent;
-    ok(!!$('#rm-on'), 'phone shows Turn on reminders'); $('#rm-h').value = '20'; $('#rm-on').click(); await sleep(400);
-    ok(!!$('#rm-off') && !!$('#rm-test'), 'reminders on: test and turn-off buttons'); console.log('phone note:', $('#rm-msg') && $('#rm-msg').textContent);
-    const r = reg(); id = Object.keys(r.devs)[0];
-    ok(id && r.devs[id].hour === 20 && r.devs[id].sub.endpoint === sub.endpoint && r.devs[id].last === '' && r.devs[id].tz, 'phone registered: ' + JSON.stringify(r.devs[id]));
-    $('#rm-test').click(); await sleep(50); ok(shown.length === 1, 'test notification shown: ' + JSON.stringify(shown[0]));
+    d.querySelector('#nav [data-v="me"]').click(); await sleep(50);
+    ok(!!$('#rm-on') && N.pending.size === 0, 'iPhone app shows Turn on reminders, nothing scheduled yet');
+    $('#rm-h').value = '20'; $('#rm-on').click(); await sleep(100);
+    ok(!!$('#rm-off') && !!$('#rm-test'), 'reminders on: test and turn-off buttons');
+    const list = [...N.pending.values()]; ok(list.length > 5 && list.every(n => n.schedule.at > new Date()), 'scheduled ' + list.length + ' reminders on the phone');
+    console.log('sample:', JSON.stringify(list.slice(0, 3).map(n => [n.schedule.at.toString().slice(0, 21), n.title, n.body])));
+    ok(list.filter(n => n.id >= 1000 && n.id < 2000).every(n => n.schedule.at.getHours() === 20), 'main reminders at the chosen 8 pm');
+    const now = new Date();
+    await lesson(w); await sleep(1800);
+    const after = [...N.pending.values()];
+    ok(!after.some(n => n.schedule.at.toDateString() === now.toDateString()), 'studying today leaves nothing for today');
+    ok(after.some(n => n.id >= 2000), 'a last call is set for tomorrow now the streak is alive');
+    d.querySelector('#nav [data-v="me"]').click(); await sleep(50);
+    $('#rm-test').click(); await sleep(50); ok(N.pending.has(3000), 'test notification scheduled');
+    $('#rm-off').click(); await sleep(100); ok([...N.pending.keys()].every(id => id === 3000), 'turning off cancels every reminder');
+    ok(!!$('#rm-on'), 'back to Turn on reminders');
   });
-  const today = (() => { const x = new Date(), p = n => String(n).padStart(2, '0'); return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())}`; })();
-  await device('laptop', async (w, sleep) => { const d = w.document, $ = s => d.querySelector(s); d.querySelector('#nav [data-v="me"]').click(); $('#sc-enter').click(); $('#sc-in').value = code; $('#sc-form').dispatchEvent(new w.Event('submit')); await sleep(400); await lesson(w); });
-  const r = reg().devs[id]; ok(r.last === today && r.n === 1, 'laptop lesson marked the phone\'s day as studied: ' + JSON.stringify({ last: r.last, n: r.n }));
-  // The sender at 8 pm in the phone's zone: studied today, so nothing goes out. Pretend it's tomorrow, and a roast goes out.
-  const sends = []; const send = async (s, p) => { sends.push(JSON.parse(p)); };
-  const tz = reg().devs[id].tz; const evening = day => { for (let h = 0; h < 48; h++) { const t = new Date(Date.parse(day + 'T00:17:00Z') + h * 3600e3); const f = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).format(t); if (f.startsWith(day) && f.endsWith('20')) return t; } };
-  await run({ f: fakeFetch, send, now: evening(today), log: () => { } }); ok(sends.length === 0, 'no reminder after studying');
-  const tomorrow = new Date(Date.parse(today + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10);
-  await run({ f: fakeFetch, send, now: evening(tomorrow), log: () => { } }); ok(sends.length === 1 && sends[0].body, 'reminder the next evening: ' + JSON.stringify(sends[0]));
-  await run({ f: fakeFetch, send, now: evening(tomorrow), log: () => { } }); ok(sends.length === 1, 'not sent twice in one evening');
-  await run({ f: fakeFetch, send: async () => { throw { statusCode: 410 }; }, now: new Date(evening(tomorrow).getTime() + 2 * 3600e3), log: () => { } }); ok(!reg().devs[id], 'expired subscription removed');
   console.log(fails ? fails + ' failure(s)' : 'all reminder checks passed'); process.exit(fails ? 1 : 0);
 })();

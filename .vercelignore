@@ -3,3 +3,6 @@ dist
 build.js
 supabase.sql
 *.md
+package.json
+capacitor.config.json
+.github

@@ -1,0 +1,145 @@
+name: Build iPhone app
+
+# Builds FE Volt as an UNSIGNED .ipa (Capacitor) and publishes it as a GitHub release, so Flarestore can sign and
+# install it. Runs on every push to main, but only builds when APP_VERSION in app.js has no release yet: bump the
+# version and push, and the release (and its tag) is made here. Cloud sessions can't push tags, so nothing else has to.
+# Run it by hand (Actions → Build iPhone app → Run workflow) to rebuild the current version's IPA.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: build-ipa
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      build: ${{ steps.v.outputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(sed -n "s/.*const APP_VERSION = '\([0-9][0-9.]*\)'.*/\1/p" app.js | head -1)
+          if [ -z "$VER" ]; then echo "::error::APP_VERSION not found in app.js"; exit 1; fi
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "Manual run: building v$VER"; echo "build=true" >> "$GITHUB_OUTPUT"
+          elif gh api "repos/$GITHUB_REPOSITORY/releases/tags/v$VER" > /dev/null 2>&1; then
+            echo "Release v$VER already exists, nothing to build"; echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "No release for v$VER yet: building it"; echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: check
+    if: needs.check.outputs.build == 'true'
+    runs-on: macos-15
+    env:
+      VER: ${{ needs.check.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Assemble web assets into www/
+        run: |
+          mkdir -p www
+          cp index.html config.js core.js units1.js units2.js units3.js units4.js roasts.js reminders.js app.js manifest.webmanifest www/
+          cp -R icons vendor www/
+
+      - name: Install dependencies
+        run: npm install --no-package-lock
+
+      - name: Add iOS platform
+        run: npx cap add ios
+
+      - name: Generate native app icons
+        run: |
+          mkdir -p assets
+          sips -z 1024 1024 icons/icon-512.png --out assets/icon.png
+          npx capacitor-assets generate --ios --iconBackgroundColor "#2f6bff" --iconBackgroundColorDark "#2f6bff" || echo "icon generation skipped"
+
+      - name: Sync web assets to iOS
+        run: npx cap sync ios
+
+      - name: Build unsigned .app
+        run: |
+          echo "Marketing version: $VER, build: $GITHUB_RUN_NUMBER"
+          cd ios/App
+          xcodebuild \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            MARKETING_VERSION="$VER" \
+            CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER}" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package into unsigned .ipa
+        run: |
+          APP_DIR="ios/App/build/Build/Products/Release-iphoneos"
+          if [ ! -d "$APP_DIR/App.app" ]; then echo "App.app not found in $APP_DIR"; ls -la "$APP_DIR" || true; exit 1; fi
+          cd "$APP_DIR"
+          mkdir -p Payload
+          cp -R App.app Payload/
+          zip -qry app.ipa Payload
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          mv app.ipa "$GITHUB_WORKSPACE/dist/FEVolt-unsigned.ipa"
+          ls -la "$GITHUB_WORKSPACE/dist"
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FEVolt-unsigned-ipa
+          path: dist/FEVolt-unsigned.ipa
+          if-no-files-found: error
+
+      - name: Build release notes from CHANGELOG
+        run: |
+          awk -v ver="$VER" '
+            index($0, "## [" ver "]") == 1 { flag=1; next }
+            flag && index($0, "## [") == 1 { exit }
+            flag { print }
+          ' CHANGELOG.md > RELEASE_NOTES.md
+          sed -i '' -e '/./,$!d' RELEASE_NOTES.md
+          if [ ! -s RELEASE_NOTES.md ]; then printf "FE Volt %s\n" "$VER" > RELEASE_NOTES.md; fi
+          {
+            printf '\n---\n'
+            printf '%s\n\n' '**Install:** add the Flarestore source https://chimpinski.github.io/fe-study-app/source.json, or download `FEVolt-unsigned.ipa` below and sign it yourself. Bundle ID `com.chimpinski.fevolt`.'
+            printf '%s\n' 'Web version: https://chimpinski.github.io/fe-study-app/'
+          } >> RELEASE_NOTES.md
+
+      - name: Publish the GitHub release (creates tag v${{ env.VER }})
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VER }}
+          target_commitish: ${{ github.sha }}
+          name: v${{ env.VER }} — FE Volt
+          files: dist/FEVolt-unsigned.ipa
+          fail_on_unmatched_files: true
+          body_path: RELEASE_NOTES.md
+          make_latest: "true"
+
+      - name: Update the Flarestore source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run source.yml --ref main --repo "$GITHUB_REPOSITORY"

@@ -36,9 +36,19 @@ See [CHANGELOG.md](CHANGELOG.md) for what's new in each version.
 - **Cross-device sync, no account** — create a sync code under **Profile › Sync between devices** and type it on
   your other devices. Both copies are merged, so one device can't wipe the other's progress. The code is the only
   key to your progress, so treat it like a password.
+- **Study reminders from Volt** (iPhone app) — pick a time, and on days you haven't studied Volt roasts you, berates
+  you, and when that fails, begs. A last call at 10 pm saves your streak. 96 lines, dealt so you rarely see a repeat.
 - **Works offline** and installs to your Home Screen.
 
-## Install on your iPhone (or Android)
+## Install the iPhone app (Flarestore)
+
+The iPhone app is the web app plus study reminders that fire while it's closed.
+
+1. In Flarestore, add this source: `https://chimpinski.github.io/fe-study-app/source.json`
+2. Install **FE Volt** from it. The same source also has **Weekly Focus Tracker**.
+3. New versions show up in Flarestore as updates. Each one is also on the [releases page](https://github.com/Chimpinski/fe-study-app/releases) as `FEVolt-unsigned.ipa`.
+
+## Or add the web app to your Home Screen
 
 1. Open the [live app](https://chimpinski.github.io/fe-study-app/) in **Safari** on your iPhone (Chrome on Android).
 2. Tap **Share**, then **Add to Home Screen**.
@@ -71,8 +81,11 @@ python -m http.server 8000    # then open http://localhost:8000
 | `core.js` | Question engine: seeded randomness, formatting, multiple choice and type-in |
 | `units1.js` … `units4.js` | The 17 units: skills, tips, Handbook pointers, problem generators, concept checks |
 | `app.js` | App shell: progress, path, lessons, spaced repetition, streaks, leagues, exams, sync |
-| `roasts.js` | The lines Volt uses in study-reminder notifications |
+| `roasts.js` | Volt's 96 reminder lines (roasts and begging) and the no-repeat picker |
+| `reminders.js` | Works out the next 30 days of reminders for the iPhone app |
+| `package.json`, `capacitor.config.json` | iPhone app build only (Capacitor) |
+| `.github/workflows/` | `build-ipa.yml` builds and releases the IPA; `source.yml` + `make-source.py` keep `source.json` (the Flarestore source) current |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Home Screen install and offline support |
 | `config.js`, `supabase.sql`, `vendor/` | Optional Supabase account sync |
 | `build.js` | Single-file build for the Claude artifact copy |
-| `test/` | Generator, click-through and two-device sync tests |
+| `test/` | Generator, click-through, two-device sync and reminder tests |

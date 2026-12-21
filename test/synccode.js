@@ -6,7 +6,7 @@ async function device(name, act) {
   const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8').replace(/<script src="[^"]+"><\/script>/g, '').replace(/<script>\s*if \('serviceWorker'[\s\S]*?<\/script>/, '');
   const dom = new JSDOM(html, { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://' + name + '.test/' }); const w = dom.window; const errs = [];
   w.addEventListener('error', e => errs.push(e.message)); w.scrollTo = () => {}; w.HTMLElement.prototype.scrollIntoView = function () {}; w.fetch = fakeFetch; w.FE_CONFIG = { supabaseUrl: '', supabaseAnonKey: '' };
-  for (const f of ['core.js', 'units1.js', 'units2.js', 'units3.js', 'units4.js', 'roasts.js', 'app.js']) w.eval(fs.readFileSync(path.join(dir, f), 'utf8'));
+  for (const f of ['core.js', 'units1.js', 'units2.js', 'units3.js', 'units4.js', 'roasts.js', 'reminders.js', 'app.js']) w.eval(fs.readFileSync(path.join(dir, f), 'utf8'));
   const sleep = ms => new Promise(r => setTimeout(r, ms)); await sleep(100); const out = await act(w, sleep); await sleep(1800); console.log(name, 'errors:', errs.length ? errs : 'none'); return out;
 }
 const lesson = async (w, k = 0) => { const d = w.document, $ = s => d.querySelector(s); d.querySelector('#nav [data-v="learn"]').click(); const nodes = [...d.querySelectorAll('[data-k]')]; nodes[k].click(); $('#go').click(); for (let g = 0; g < 100 && !$('#done'); g++) { if ($('#cont')) { $('#cont').click(); continue; } const q = w.FE.debugQ(); const ni = $('#numans'); if (ni) { ni.value = String(q.val / q.scale); ni.dispatchEvent(new w.Event('input')); } else d.querySelector(`.choice[data-i="${q.ans}"]`).click(); $('#chk').click(); } $('#done').click(); if (!$('#modal').hidden && $('#nok')) $('#nok').click(); };
