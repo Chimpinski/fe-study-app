@@ -1,8 +1,11 @@
 # FE Volt — notes for Claude
 
 - Live app: Claude artifact slug `f9fd15ee-d6b5-4dbc-998b-84d4e0e4c5c8` (https://claude.ai/artifact/XsSY7WLqM9T5q8BUfstN23), owned by the repo owner.
-- Publish with `publish_files` (files must sit under the session's working folder; copy them there first),
-  sending index.html, core.js, units1–4.js and app.js. Always republish to this slug with the current
+- Publish a single file: run `node build.js`, copy `dist/index.html` into the session's working folder, and
+  `publish_files` it as `index.html` with mode "replace". (The multi-file version showed a blank page in the
+  Claude iOS app, so the app ships as one self-contained file.)
+- Colors use plain CSS variables with a prefers-color-scheme block, not `light-dark()`, which older iOS Safari
+  ignores (that left black text on a dark background). Always republish to this slug with the current
   base_version so saved progress (db document `data/users/<id>/progress`, localStorage `fevolt.v1`) carries over.
 - Declared capabilities: `{ db: {}, user: {}, ui: { claims: "all" } }`. Re-declare only if that changes.
 - Before publishing: `node test/run.js` must report 0 problems; skim `node test/dump.js <seed> <unitId>`

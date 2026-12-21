@@ -8,16 +8,19 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#2f6bff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" media="print" onload="this.media='all'">
 <style>
-:root{color-scheme:light dark;
- --bg:light-dark(#ffffff,#0f1420);--bg2:light-dark(#f3f6fb,#171e2d);--ink:light-dark(#1b2333,#eef2f8);--ink2:light-dark(#5b6678,#a3adbf);--line:light-dark(#e2e7ef,#2a3448);
- --brand:#2f6bff;--brandD:#1d4fd1;--ok:#1fa955;--okD:#16823f;--okBg:light-dark(#e4f8eb,#12301f);--bad:#e5484d;--badD:#b8292e;--badBg:light-dark(#fde7e8,#3a1619);
- --xp:#f5b301;--fire:#ff7a1a;--gem:#18b4e8;--heart:#ff4b5c;--lock:light-dark(#dfe4ec,#2b3447);--lockD:light-dark(#c3cad6,#1f2738)}
+:root{color-scheme:light dark;--sel:#eaf0ff;--sel2:#eaf0ff;--gold:#fff8df;--lockI:#9aa4b5;--bg:#ffffff;--bg2:#f3f6fb;--ink:#1b2333;--ink2:#5b6678;--line:#e2e7ef;--okBg:#e4f8eb;--badBg:#fde7e8;--lock:#dfe4ec;--lockD:#c3cad6;
+ 
+ --brand:#2f6bff;--brandD:#1d4fd1;--ok:#1fa955;--okD:#16823f;--bad:#e5484d;--badD:#b8292e;
+ --xp:#f5b301;--fire:#ff7a1a;--gem:#18b4e8;--heart:#ff4b5c;}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--sel:#1a2645;--sel2:#17244a;--gold:#2c2610;--lockI:#56627a;--bg:#0f1420;--bg2:#171e2d;--ink:#eef2f8;--ink2:#a3adbf;--line:#2a3448;--okBg:#12301f;--badBg:#3a1619;--lock:#2b3447;--lockD:#1f2738}}
+:root[data-theme=dark]{--sel:#1a2645;--sel2:#17244a;--gold:#2c2610;--lockI:#56627a;--bg:#0f1420;--bg2:#171e2d;--ink:#eef2f8;--ink2:#a3adbf;--line:#2a3448;--okBg:#12301f;--badBg:#3a1619;--lock:#2b3447;--lockD:#1f2738}
+:root[data-theme=light]{--sel:#eaf0ff;--sel2:#eaf0ff;--gold:#fff8df;--lockI:#9aa4b5;--bg:#ffffff;--bg2:#f3f6fb;--ink:#1b2333;--ink2:#5b6678;--line:#e2e7ef;--okBg:#e4f8eb;--badBg:#fde7e8;--lock:#dfe4ec;--lockD:#c3cad6}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--brand);outline-offset:2px}
@@ -38,7 +41,7 @@ a{color:var(--brand)}
 #nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:62px}
 #nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-weight:800;font-size:12px;color:var(--ink2);border-radius:12px;margin:5px 3px}
 #nav button svg{width:26px;height:26px}
-#nav button[aria-current=page]{color:var(--brand);background:light-dark(#eaf0ff,#1a2645)}
+#nav button[aria-current=page]{color:var(--brand);background:var(--sel)}
 main{padding-bottom:calc(90px + env(safe-area-inset-bottom,0))}
 /* path */
 .unit{margin:22px 0 8px}
@@ -54,7 +57,7 @@ main{padding-bottom:calc(90px + env(safe-area-inset-bottom,0))}
 .node{position:relative;width:76px;height:70px;border:0;border-radius:50%;background:var(--c);box-shadow:0 7px 0 var(--cd);color:#fff;display:grid;place-items:center;transition:transform .08s}
 .node:active{transform:translateY(5px);box-shadow:0 2px 0 var(--cd)}
 .node svg{width:34px;height:34px}
-.node.lock{--c:var(--lock);--cd:var(--lockD);color:light-dark(#9aa4b5,#56627a)}
+.node.lock{--c:var(--lock);--cd:var(--lockD);color:var(--lockI)}
 .node.done{--c:var(--xp);--cd:#c38f00}
 .ring{position:absolute;inset:-9px;pointer-events:none}
 .nodewrap{position:relative;display:flex;flex-direction:column;align-items:center}
@@ -94,7 +97,7 @@ main{padding-bottom:calc(90px + env(safe-area-inset-bottom,0))}
 .choices{display:grid;gap:10px}
 .choice{display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:56px;padding:10px 14px;border:2px solid var(--line);border-radius:16px;background:var(--bg);box-shadow:0 4px 0 var(--line);font-weight:800;font-size:17px}
 .choice .k{flex:none;width:30px;height:30px;border-radius:9px;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;color:var(--ink2)}
-.choice[aria-pressed=true]{border-color:var(--brand);background:light-dark(#eaf0ff,#17244a);box-shadow:0 4px 0 var(--brand)}
+.choice[aria-pressed=true]{border-color:var(--brand);background:var(--sel2);box-shadow:0 4px 0 var(--brand)}
 .choice[aria-pressed=true] .k{border-color:var(--brand);color:var(--brand)}
 .choice.gone{opacity:.35;text-decoration:line-through;pointer-events:none}
 .choice.right{border-color:var(--ok);background:var(--okBg);box-shadow:0 4px 0 var(--ok)}
@@ -126,7 +129,7 @@ main{padding-bottom:calc(90px + env(safe-area-inset-bottom,0))}
 #modal h2{font-size:24px;font-weight:900;margin-bottom:8px}
 .lg li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;font-weight:800}
 .lg ol{list-style:none;margin:0;padding:0}
-.lg li.me{background:light-dark(#eaf0ff,#1a2645);color:var(--brand)}
+.lg li.me{background:var(--sel);color:var(--brand)}
 .lg .rk{width:26px;text-align:center;color:var(--ink2)}
 .lg .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:14px;flex:none}
 .zone{font-size:12px;font-weight:900;text-align:center;padding:4px;margin:4px 0;border-radius:8px}
@@ -142,7 +145,7 @@ main{padding-bottom:calc(90px + env(safe-area-inset-bottom,0))}
 .quest .q{flex:1}
 .ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .ach div{border:2px solid var(--line);border-radius:14px;padding:10px;font-size:13px;font-weight:800;text-align:center}
-.ach div.got{border-color:var(--xp);background:light-dark(#fff8df,#2c2610)}
+.ach div.got{border-color:var(--xp);background:var(--gold)}
 .egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px}
 .egrid button{height:42px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-weight:900}
 .egrid button.a{background:var(--brand);color:#fff;border-color:var(--brand)}
@@ -174,6 +177,12 @@ details summary{cursor:pointer;font-weight:900}
 </div></nav>
 <div id="sess" hidden></div>
 <div id="modal" hidden></div>
+<script>
+(function(){var shown=0;function show(m){if(shown)return;shown=1;var v=document.getElementById('view');if(v){v.innerHTML='<div style="padding:30px 0"><h2 style="font-size:22px">Something went wrong while starting.</h2><p>Tap Reload. If it keeps happening, send Claude this message:</p><pre style="white-space:pre-wrap;font-size:13px;background:#f3f6fb;color:#1b2333;padding:10px;border-radius:10px"></pre><button onclick="location.reload()" style="font-size:17px;padding:12px 20px;border-radius:14px;border:0;background:#2f6bff;color:#fff;font-weight:800">Reload</button></div>';v.querySelector('pre').textContent=String(m).slice(0,400);}}
+window.__feErr=show;window.addEventListener('error',function(e){if(!window.__feStarted)show((e.message||'Error')+(e.filename?' ('+e.filename.split('/').pop()+':'+e.lineno+')':''));});
+window.addEventListener('unhandledrejection',function(e){if(!window.__feStarted)show('Promise: '+(e.reason&&e.reason.message||e.reason));});
+setTimeout(function(){if(!window.__feStarted)show('The app did not finish loading (timed out). Scripts loaded: '+(window.FE?Object.keys(window.FE).join(','):'none'));},8000);})();
+</script>
 <script src="core.js"></script>
 <script src="units1.js"></script>
 <script src="units2.js"></script>

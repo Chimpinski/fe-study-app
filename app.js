@@ -522,9 +522,11 @@
     if (S.exam && S.exam.run) { S.exam.left -= Math.max(0, (S.upd || S.exam.run) - S.exam.run); S.exam.run = null; } // the clock stopped when you last answered
     daily(); checkAch(); render(); flushNotes();
     if (data.sess && data.sess.items && data.sess.items.length) { SESS = data.sess; SESS.phase = 'ask'; SESS.tries = 0; SESS.sel = null; SESS.removed = []; drawSession(); }
-    initSync();
+    setTimeout(initSync, 0);
   }
   FE.debugQ = () => SESS && curQ(); // used by the UI test script
+  let booted = false;
+  const go = data => { if (booted) return; booted = true; try { start(data); window.__feStarted = true; } catch (e) { window.__feErr && window.__feErr((e && e.stack) || e); } };
   const hot = window.claude && window.claude.hot;
-  if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
+  try { if (hot && hot.ready) { hot.ready(go); setTimeout(() => go(hot.data), 1200); } else go(hot && hot.data); } catch (e) { go(); }
 }
