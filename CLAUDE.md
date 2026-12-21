@@ -20,3 +20,7 @@
   real mistakes (wrong formula, f vs ω, forgotten factor), and core.js drops numeric ones within 1.5% of the answer.
 - Topic order and weights follow the NCEES FE Electrical and Computer specification effective July 2020
   (still current as of Dec 2026). Check ncees.org for a newer spec before large content changes.
+
+## Commits
+- Commit as the owner, like the Weekly Focus Tracker: author `Ali <alialsharah@outlook.com>` (set in this clone's git config), with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` as the last line.
+- Never rewrite or force-push history unless Ali asks for it.
