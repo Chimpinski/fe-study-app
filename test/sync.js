@@ -5,7 +5,7 @@ async function device(name, act) {
   let html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8').replace(/<script src="[^"]+"><\/script>/g, '');
   const dom = new JSDOM(html, { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://' + name + '.test/' }); const w = dom.window; const errs = [];
   w.addEventListener('error', e => errs.push(e.message)); w.scrollTo = () => {}; w.HTMLElement.prototype.scrollIntoView = function () {}; w.claude = fakeClaude();
-  for (const f of ['core.js', 'units1.js', 'units2.js', 'units3.js', 'units4.js', 'app.js']) w.eval(fs.readFileSync(path.join(dir, f), 'utf8'));
+  for (const f of ['core.js', 'units1.js', 'units2.js', 'units3.js', 'units4.js', 'roasts.js', 'app.js']) w.eval(fs.readFileSync(path.join(dir, f), 'utf8'));
   await new Promise(r => setTimeout(r, 100)); await act(w); await new Promise(r => setTimeout(r, 1800)); console.log(name, 'errors:', errs.length ? errs : 'none', '| sync note:', w.document.querySelector('#syncnote') ? w.document.querySelector('#syncnote').textContent : '(not on profile)'); return w;
 }
 (async () => {

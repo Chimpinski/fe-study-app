@@ -71,6 +71,7 @@ python -m http.server 8000    # then open http://localhost:8000
 | `core.js` | Question engine: seeded randomness, formatting, multiple choice and type-in |
 | `units1.js` … `units4.js` | The 17 units: skills, tips, Handbook pointers, problem generators, concept checks |
 | `app.js` | App shell: progress, path, lessons, spaced repetition, streaks, leagues, exams, sync |
+| `roasts.js` | The lines Volt uses in study-reminder notifications |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Home Screen install and offline support |
 | `config.js`, `supabase.sql`, `vendor/` | Optional Supabase account sync |
 | `build.js` | Single-file build for the Claude artifact copy |

@@ -17,6 +17,9 @@
   is a no-account sync code stored on textdb.online (key `fev` + code body); sync always merges with `merge()`, never
   replaces, so a stale or empty copy can't wipe progress. Supabase is used instead only when `config.js` has a URL and anon key. Never ask for or commit a service_role/secret key. Bump `VERSION` in `sw.js`
   whenever app files change, and add any new app file to its APP list.
+- Study reminders: push notifications for the Home Screen app (Profile → Study reminders). Devices register on textdb key
+  `fevoltremind`. `.github/workflows/reminders.yml` runs `.github/remind.js` hourly with the `VAPID_PRIVATE_KEY` secret.
+  `vapidPublicKey` is in `config.js`. Lines are in `roasts.js`. Hidden in the Claude artifact. Test with `node test/remind.js .`.
 - The same code also runs as a Claude artifact (secondary):
 
 - Artifact copy: Claude artifact slug `f9fd15ee-d6b5-4dbc-998b-84d4e0e4c5c8` (https://claude.ai/artifact/XsSY7WLqM9T5q8BUfstN23), owned by the repo owner.
@@ -28,7 +31,7 @@
   base_version so saved progress (db document `data/users/<id>/progress`, localStorage `fevolt.v1`) carries over.
 - Declared capabilities: `{ db: {}, user: {}, ui: { claims: "all" } }`. Re-declare only if that changes.
 - Before publishing: `node test/run.js` must report 0 problems; skim `node test/dump.js <seed> <unitId>`
-  for any unit you touched; run `test/ui.js` and `test/sync.js` with jsdom.
+  for any unit you touched; run `test/ui.js`, `test/sync.js` and `test/remind.js` with jsdom.
 - Every generated answer must be computed from the formula, never typed in. Distractors should come from
   real mistakes (wrong formula, f vs ω, forgotten factor), and core.js drops numeric ones within 1.5% of the answer.
 - Topic order and weights follow the NCEES FE Electrical and Computer specification effective July 2020
