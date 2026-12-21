@@ -20,7 +20,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   async function runSession(label, pickRight) {
     guard = 0;
     while (!$('#sess').hidden && guard++ < 200) {
-      if ($('#done')) { console.log(label, 'results:', $('.big').textContent, '|', [...d.querySelectorAll('.tile span')].map(x => x.textContent).join(' ')); $('#done').click(); break; }
+      if ($('#done')) { console.log(label, 'results:', $('.big').textContent, '|', [...d.querySelectorAll('.tile span')].map(x => x.textContent).join(' ')); $('#done').click(); if ($('#qdone')) { console.log(label, 'quests:', [...d.querySelectorAll('.qrow')].map(r => r.querySelector('b').textContent + ' ' + r.querySelector('.n').textContent).join(' | ')); $('#qdone').click(); } break; }
       if ($('#cont')) { $('#cont').click(); continue; }
       if ($('#again')) { $('#again').click(); continue; }
       const q = w.FE.debugQ(); const right = pickRight && q;

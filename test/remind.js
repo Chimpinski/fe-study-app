@@ -70,13 +70,13 @@ async function device(name, native, act) {
   await sleep(100); await act(w, N); await sleep(200);
   console.log(name, 'errors:', errs.length ? errs : 'none'); ok(!errs.length, name + ' errors');
 }
-const lesson = async w => { const d = w.document, $ = s => d.querySelector(s); d.querySelector('#nav [data-v="learn"]').click(); d.querySelector('[data-k]').click(); $('#go').click(); for (let g = 0; g < 100 && !$('#done'); g++) { if ($('#cont')) { $('#cont').click(); continue; } const q = w.FE.debugQ(); const ni = $('#numans'); if (ni) { ni.value = String(q.val / q.scale); ni.dispatchEvent(new w.Event('input')); } else d.querySelector(`.choice[data-i="${q.ans}"]`).click(); $('#chk').click(); } $('#done').click(); if (!$('#modal').hidden && $('#nok')) $('#nok').click(); };
+const lesson = async w => { const d = w.document, $ = s => d.querySelector(s); d.querySelector('#nav [data-v="learn"]').click(); d.querySelector('[data-k]').click(); $('#go').click(); for (let g = 0; g < 100 && !$('#done'); g++) { if ($('#cont')) { $('#cont').click(); continue; } const q = w.FE.debugQ(); const ni = $('#numans'); if (ni) { ni.value = String(q.val / q.scale); ni.dispatchEvent(new w.Event('input')); } else d.querySelector(`.choice[data-i="${q.ans}"]`).click(); $('#chk').click(); } $('#done').click(); if ($('#qdone')) $('#qdone').click(); if (!$('#modal').hidden && $('#nok')) $('#nok').click(); };
 const card = d => [...d.querySelectorAll('.card h3')].find(h => h.textContent === 'Study reminders');
 (async () => {
-  await device('browser', false, async w => { const d = w.document; d.querySelector('#nav [data-v="me"]').click(); const c = card(d); ok(c && /iPhone app/.test(c.parentNode.textContent) && !d.querySelector('#rm-on'), 'browser explains reminders come with the iPhone app'); });
+  await device('browser', false, async w => { const d = w.document; d.querySelector('#nav [data-v="me"]').click(); d.querySelector('#st-cog').click(); const c = card(d); ok(c && /iPhone app/.test(c.parentNode.textContent) && !d.querySelector('#rm-on'), 'browser explains reminders come with the iPhone app'); });
   await device('iphone', true, async (w, N) => {
     const d = w.document, $ = s => d.querySelector(s);
-    d.querySelector('#nav [data-v="me"]').click(); await sleep(50);
+    d.querySelector('#nav [data-v="me"]').click(); d.querySelector('#st-cog').click(); await sleep(50);
     ok(!!$('#rm-on') && N.pending.size === 0, 'iPhone app shows Turn on reminders, nothing scheduled yet');
     $('#rm-h').value = '20'; $('#rm-on').click(); await sleep(100);
     ok(!!$('#rm-off') && !!$('#rm-test'), 'reminders on: test and turn-off buttons');
@@ -88,7 +88,7 @@ const card = d => [...d.querySelectorAll('.card h3')].find(h => h.textContent ==
     const after = [...N.pending.values()];
     ok(!after.some(n => n.schedule.at.toDateString() === now.toDateString()), 'studying today leaves nothing for today');
     ok(after.some(n => n.id >= 2000), 'a last call is set for tomorrow now the streak is alive');
-    d.querySelector('#nav [data-v="me"]').click(); await sleep(50);
+    d.querySelector('#nav [data-v="me"]').click(); d.querySelector('#st-cog').click(); await sleep(50);
     $('#rm-test').click(); await sleep(50); ok(N.pending.has(3000), 'test notification scheduled');
     $('#rm-off').click(); await sleep(100); ok([...N.pending.keys()].every(id => id === 3000), 'turning off cancels every reminder');
     ok(!!$('#rm-on'), 'back to Turn on reminders');

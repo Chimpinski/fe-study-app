@@ -12,7 +12,7 @@ weak topics, and timed practice exams mirror the real CBT.
 - **Repo:** https://github.com/Chimpinski/fe-study-app (public, default branch `main`)
 - **Live PWA:** https://chimpinski.github.io/fe-study-app/ (GitHub Pages, serves `main` root, redeploys on every push)
 - **Secondary copy:** a Claude artifact, slug `f9fd15ee-d6b5-4dbc-998b-84d4e0e4c5c8`, built with `node build.js`
-- **Current version:** v1.1.0
+- **Current version:** v1.2.0
 - **iPhone app:** unsigned IPA built by `.github/workflows/build-ipa.yml` and published as GitHub release `vX.Y.Z` on every new `APP_VERSION` pushed to `main`. Bundle ID `com.chimpinski.fevolt`.
 - **Flarestore source:** https://chimpinski.github.io/fe-study-app/source.json (AltStore source format), listing FE Volt and Weekly Focus Tracker.
 - **Git identity:** commits are authored as the owner ("Ali"), with `Co-Authored-By: Claude <model> <noreply@anthropic.com>` as the last line. See `CLAUDE.md`.
@@ -55,6 +55,9 @@ No framework and no build step for the web app. Hand-written HTML, CSS and vanil
 - `tested: {unitId: true}` — units passed by test-out; `miss` — recent misses for review
 - `q` — today's 3 quests `{day, ids, p, got}`; `ach` — achievements; `lg` — league `{wk, tier, hist}` (10 tiers, 19 computer rivals, top 5 move up, bottom 5 down)
 - `lessons`, `perfect`, `firsts`, `exam` (paused exam in progress), `exams` (last 20 results), `seen`
+- `name` (shown on Learn, Profile and the league table), `exD` (exam date, YYYY-MM-DD, for the countdown), `onb` (welcome done; merge ORs it)
+- `ns: {day: sessions}` — finished lessons, practices and exams per day (merge takes the max), for the monthly quest; `claim: {'w:<week start>' | 'm:<YYYY-MM>': time}` — weekly and monthly rewards already paid
+- Per-device key `fevolt-theme` (`light`/`dark`, absent = match device), applied by a tiny script in `<head>` before first paint.
 - Separate key `fevolt-sync-code` holds the sync code (`FEV-XXXX-XXXX-XXXX`).
 - Per-device keys outside `S` (not synced): `fevolt-remind` `{on, hour}` and `fevolt-remind-lines` `{decks, given}` (line decks and the lines given to scheduled slots).
 - `merge(a, b)` combines two copies: newer settings win, progress takes the best of both. It is used on every pull. Never replace state with a remote copy directly.
@@ -64,14 +67,19 @@ No framework and no build step for the web app. Hand-written HTML, CSS and vanil
 - Lessons: multiple choice and type-in problems, a hint and one more try on a miss, worked solution, Handbook search terms.
 - Adaptive practice: weakness = (1 − m) + 0.35·min(overdue, 2) + 0.05. Practice picks weak skills and weak generators. Spaced repetition interval ×2.2 at ≥80%, ×1.2 at ≥50%, else 1 day, capped at 60.
 - Hearts, gems, streak with freezes, daily quests, achievements, weekly leagues.
+- Quests: three daily quests (10 gems each, +20 for all three), a weekly challenge (study on 5 days, 50 gems) and a monthly quest (30 lessons or practices, 150 gems). After each lesson or practice a **Quest progress** screen shows the quests that moved, with bars filling from where they were when the session started (`SESS.qb`). Rewards are paid by `claimBig()` inside `checkAch()`.
+- Welcome screen on first launch (`maybeWelcome()`): name, daily goal, exam date, then the first lesson; or **I already use FE Volt** to enter a sync code. Skipped when the device already has progress or a sync code. In the Claude artifact it waits for the account copy to load and has no sync-code option. Connecting a code on an empty device sets `S.upd = 0` first, so the other device's settings win the merge.
+- Profile holds progress only (readiness, quests, charts, shop, achievements, exam-day kit). The ⚙ in the top bar (Profile and Settings only) opens **Settings**: name, exam date, daily goal, hearts, sound, theme, reminders, sync, backup.
 - Timed exams: mini 20 q / 58 min, half 55 q / 160 min, full 110 q / 320 min (the real CBT pace), with pause and resume, flags, a question grid, and results by topic.
 - Profile: readiness estimate, XP chart, streak calendar, shop, achievements, settings, sync, exam-day kit, backup copy and restore.
-- Study reminders (iPhone app only): Profile → Study reminders. `remApply()` cancels all reminder ids and schedules the new plan whenever progress is saved, the app opens or comes back to the front. Studying on another device only counts once the phone's app has been opened and synced. The web and artifact versions show an explanation instead (web) or nothing (artifact).
+- Study reminders (iPhone app only): Profile → Settings → Study reminders. `remApply()` cancels all reminder ids and schedules the new plan whenever progress is saved, the app opens or comes back to the front. Studying on another device only counts once the phone's app has been opened and synced. The web and artifact versions show an explanation instead (web) or nothing (artifact).
 - Sync: in the Claude artifact it uses the artifact database; on the web it uses a sync code on textdb.online (key `fev` + the 12-character body, lowercased; form-encoded POST to avoid a CORS preflight); Supabase only if `config.js` is filled in. Pull before push, always merge.
 
 ## Key decisions & tradeoffs
 - **Mirrors Weekly Focus Tracker** (Chimpinski/Weekly-Focus-Tracker) on purpose: public repo, GitHub Pages, no-account sync codes on textdb.online, no accounts. The owner prefers this over Vercel or Supabase. textdb keeps no promise on retention, and the code is the only key, so every device keeps a full copy and re-uploads it.
 - **Problems are generated, never stored.** Every answer is computed from its formula, so there is no answer bank to memorize. Distractors come from real mistakes (f vs ω, forgotten √3 or 2π, wrong formula).
+- **The bottom padding lives on `#view`, not `main`.** `.wrap` sets `padding:0 16px`, which beat `main{padding-bottom}` and let the tab bar cover the end of Practice and Profile (fixed in v1.2.0). Full-screen panels centre their content with `margin:auto` on an inner box rather than `justify-content:center`, which clips the top when the content is taller than the screen.
+- **Path nodes are 70×70 circles with a 96px ring** (radius 42 in a 94 viewBox, so the stroke isn't clipped) and the Start bubble sits above the ring (`top:-60px`, `z-index:2`).
 - **`[hidden]{display:none!important}` must stay.** Panels such as `#sess` and `#modal` set `display:flex/grid`, which beats the `hidden` attribute. Without the rule an empty full-screen panel covers the app (the v1.0.0 blank-page bug). jsdom tests cannot catch layout bugs like this, so check visual changes in a real browser.
 - **Colours use plain CSS variables** with a `prefers-color-scheme` block, not `light-dark()`, which older iOS Safari ignores.
 - **Inline `--c` on path nodes** sets the unit colour. `.node.lock` overrides it with `!important`, since inline custom properties otherwise win.
@@ -90,7 +98,7 @@ No framework and no build step for the web app. Hand-written HTML, CSS and vanil
 
 ## Verifying changes
 - `node test/run.js 300` must report 0 problems. Read `node test/dump.js <seed> <unitId>` for any unit you touched.
-- `node test/ui.js .`, `node test/sync.js .`, `node test/synccode.js .` and `node test/remind.js .` (jsdom) must end with no errors.
+- `node test/ui.js .`, `node test/sync.js .`, `node test/synccode.js .` `node test/remind.js .` and `node test/welcome.js .` (jsdom) must end with no errors.
 - `python3 .github/make-source.py /tmp/source.json` should list both apps.
 - jsdom has no layout. For anything visual, open the page in a real browser (serve the folder with `python -m http.server` and use headless Edge or Chrome, or check the live Pages site after the deploy finishes). GitHub Pages caches for about 10 minutes, so add `?v=<anything>` to bypass the cache when checking a fresh deploy.
 

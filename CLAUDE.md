@@ -33,7 +33,7 @@
   base_version so saved progress (db document `data/users/<id>/progress`, localStorage `fevolt.v1`) carries over.
 - Declared capabilities: `{ db: {}, user: {}, ui: { claims: "all" } }`. Re-declare only if that changes.
 - Before publishing: `node test/run.js` must report 0 problems; skim `node test/dump.js <seed> <unitId>`
-  for any unit you touched; run `test/ui.js`, `test/sync.js` and `test/remind.js` with jsdom.
+  for any unit you touched; run `test/ui.js`, `test/sync.js`, `test/remind.js` and `test/welcome.js` with jsdom.
 - Every generated answer must be computed from the formula, never typed in. Distractors should come from
   real mistakes (wrong formula, f vs ω, forgotten factor), and core.js drops numeric ones within 1.5% of the answer.
 - Topic order and weights follow the NCEES FE Electrical and Computer specification effective July 2020

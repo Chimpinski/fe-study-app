@@ -30,10 +30,14 @@ See [CHANGELOG.md](CHANGELOG.md) for what's new in each version.
 - **Timed practice exams** — 20, 55 or the full 110 questions at real exam pace, with flags, a question grid,
   pause and resume, and results by topic.
 - **Exam readiness** — an estimate weighted by how many questions NCEES puts on each topic.
-- **Streaks, XP, gems and hearts** — a daily XP goal, streak freezes, daily quests, achievements and weekly
-  leagues.
+- **Streaks, XP, gems and hearts** — a daily XP goal, streak freezes, achievements and weekly leagues.
+- **Quests** — three daily quests, a weekly challenge and a monthly quest, each paying gems. After every lesson a
+  progress screen shows how far you've come.
+- **A proper welcome** — Volt asks your name, daily goal and exam date the first time, and counts down to exam day.
+  Returning users sign in with their sync code instead.
+- **Settings** — the ⚙ on Profile: name, exam date, goal, hearts, sound, light or dark theme, reminders, sync and backup.
 - **Industry notes** — each unit says where the topic shows up in real EE work.
-- **Cross-device sync, no account** — create a sync code under **Profile › Sync between devices** and type it on
+- **Cross-device sync, no account** — create a sync code under **Profile › ⚙ Settings › Sync between devices** and type it on
   your other devices. Both copies are merged, so one device can't wipe the other's progress. The code is the only
   key to your progress, so treat it like a password.
 - **Study reminders from Volt** (iPhone app) — pick a time, and on days you haven't studied Volt roasts you, berates

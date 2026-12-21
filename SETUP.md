@@ -14,7 +14,7 @@ GitHub Pages on a free GitHub plan only serves **public** repositories.
 
 ## Sync: sync codes (no account)
 
-In the app, open **Profile → Sync between devices → Create sync code** on one device, then **Enter a code** on
+In the app, open **Profile → ⚙ Settings → Sync between devices → Create sync code** on one device. On the other device, tap **I already use FE Volt** on the welcome screen (or **Enter a code** in Settings) and enter it on
 the other. Progress from both devices is combined, never overwritten. Like the Weekly Focus Tracker, this uses
 textdb.online, a free no-signup store: anyone who has your code can see and change your progress, and the service
 doesn't guarantee how long it keeps data (every device keeps its own full copy, which re-uploads if needed).
@@ -37,7 +37,7 @@ The web app can't send reminders on iPhone while it's closed, so FE Volt also sh
   (to pick up new tracker releases) and on demand (**Actions → Update app source → Run workflow**). The script is
   `.github/make-source.js`.
 - **Install:** in Flarestore, add the source URL above, then install FE Volt from it. Updates show up there.
-- **Reminders:** in the app, **Profile → Study reminders**, pick a time and tap **Turn on reminders**. The next 30 days
+- **Reminders:** in the app, **Profile → ⚙ Settings → Study reminders**, pick a time and tap **Turn on reminders**. The next 30 days
   are scheduled on the phone and refreshed every time the app opens or you study.
 
 ## Optional: account sync with Supabase instead of codes

@@ -13,6 +13,24 @@ project uses [semantic versioning](https://semver.org/).
 
 _Nothing yet._
 
+## [1.2.0] - 2026-12-21
+
+### Added
+- **Welcome screen** the first time FE Volt opens: Volt asks your name, a daily goal and your exam date, then starts
+  your first lesson. Returning users tap **I already use FE Volt** and enter their sync code instead.
+- **Settings page.** A ⚙ button in the top bar (on Profile) opens it: name, exam date, daily goal, hearts, sound,
+  theme (match device, light or dark), study reminders, sync and backup. Profile now shows only your progress.
+- **Weekly and monthly quests** next to the daily ones: study on 5 days a week (50 gems) and a monthly quest of 30
+  lessons or practices (150 gems).
+- **Quest progress screen** after every lesson or practice, with bars that fill up to show what you just earned.
+- Your name on the Learn tab, Profile and league table, and a countdown to your exam date.
+
+### Fixed
+- The tab bar no longer covers the bottom of Practice, Profile and other long pages, so you can scroll to the end.
+- Lesson buttons on the path are round again, centred in their progress ring, and the ring and the Start bubble
+  are no longer cut off.
+- Connecting a sync code on a new device now keeps your daily goal and settings from the other device.
+
 ## [1.1.0] - 2026-12-21
 
 ### Added
