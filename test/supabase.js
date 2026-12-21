@@ -31,7 +31,7 @@ async function device(name, act) {
 (async () => {
   await device('A', async (w, sleep) => { const d = w.document, $ = s => d.querySelector(s);
     d.querySelector('#nav [data-v="me"]').click(); await sleep(50); console.log('A sync:', $('#syncnote').textContent);
-    $('#au-email').value = 'ali@example.com'; $('#au-pass').value = 'password123'; $('#au-up').click(); await sleep(50); console.log('A signup msg:', $('#au-msg').textContent);
+    $('#au-email').value = 'student@example.com'; $('#au-pass').value = 'password123'; $('#au-up').click(); await sleep(50); console.log('A signup msg:', $('#au-msg').textContent);
     $('#authf').dispatchEvent(new w.Event('submit', { cancelable: true })); await sleep(100); console.log('A after sign in:', $('#syncnote').textContent);
     d.querySelector('#nav [data-v="learn"]').click(); $('[data-k]').click(); $('#go').click();
     for (let g = 0; g < 100 && !$('#done'); g++) { if ($('#cont')) { $('#cont').click(); continue; } const q = w.FE.debugQ(); const ni = $('#numans'); if (ni) { ni.value = String(q.val / q.scale); ni.dispatchEvent(new w.Event('input')); } else d.querySelector(`.choice[data-i="${q.ans}"]`).click(); $('#chk').click(); }
@@ -39,7 +39,7 @@ async function device(name, act) {
   console.log('stored rows:', Object.keys(db), 'bytes', Object.values(db)[0] && Object.values(db)[0].data.length);
   await device('B', async (w, sleep) => { const d = w.document, $ = s => d.querySelector(s);
     console.log('B streak before sign in', $('#st-streak').textContent); d.querySelector('#nav [data-v="me"]').click(); await sleep(50);
-    $('#au-email').value = 'ali@example.com'; $('#au-pass').value = 'password123'; $('#authf').dispatchEvent(new w.Event('submit', { cancelable: true })); await sleep(150);
+    $('#au-email').value = 'student@example.com'; $('#au-pass').value = 'password123'; $('#authf').dispatchEvent(new w.Event('submit', { cancelable: true })); await sleep(150);
     console.log('B after sign in streak', $('#st-streak').textContent, '|', $('#syncnote').textContent); });
   process.exit(0);
 })();
