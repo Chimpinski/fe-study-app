@@ -22,6 +22,15 @@
       "category": "other",
       "versions": [
         {
+          "version": "1.2.1",
+          "buildVersion": "3",
+          "minOSVersion": "13.0",
+          "date": "2026-12-21",
+          "localizedDescription": "### Added\n- Screenshots in the README.\n\n### Fixed\n- The Start or Continue bubble on the path no longer covers the name of the lesson above it.",
+          "downloadURL": "https://github.com/Chimpinski/fe-study-app/releases/download/v1.2.1/FEVolt-unsigned.ipa",
+          "size": 785186
+        },
+        {
           "version": "1.2.0",
           "buildVersion": "2",
           "minOSVersion": "13.0",
@@ -44,11 +53,11 @@
         "entitlements": [],
         "privacy": {}
       },
-      "version": "1.2.0",
+      "version": "1.2.1",
       "versionDate": "2026-12-21",
-      "versionDescription": "### Added\n- **Welcome screen** the first time FE Volt opens: Volt asks your name, a daily goal and your exam date, then starts\n  your first lesson. Returning users tap **I already use FE Volt** and enter their sync code instead.\n- **Settings page.** A ⚙ button in the top bar (on Profile) opens it: name, exam date, daily goal, hearts, sound,\n  theme (match device, light or dark), study reminders, sync and backup. Profile now shows only your progress.\n- **Weekly and monthly quests** next to the daily ones: study on 5 days a week (50 gems) and a monthly quest of 30\n  lessons or practices (150 gems).\n- **Quest progress screen** after every lesson or practice, with bars that fill up to show what you just earned.\n- Your name on the Learn tab, Profile and league table, and a countdown to your exam date.\n\n### Fixed\n- The tab bar no longer covers the bottom of Practice, Profile and other long pages, so you can scroll to the end.\n- Lesson buttons on the path are round again, centred in their progress ring, and the ring and the Start bubble\n  are no longer cut off.\n- Connecting a sync code on a new device now keeps your daily goal and settings from the other device.",
-      "downloadURL": "https://github.com/Chimpinski/fe-study-app/releases/download/v1.2.0/FEVolt-unsigned.ipa",
-      "size": 785124
+      "versionDescription": "### Added\n- Screenshots in the README.\n\n### Fixed\n- The Start or Continue bubble on the path no longer covers the name of the lesson above it.",
+      "downloadURL": "https://github.com/Chimpinski/fe-study-app/releases/download/v1.2.1/FEVolt-unsigned.ipa",
+      "size": 785186
     },
     {
       "name": "Weekly Focus Tracker",
