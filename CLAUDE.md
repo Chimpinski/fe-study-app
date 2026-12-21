@@ -1,5 +1,10 @@
 # FE Volt — notes for Claude
 
+- Primary form: a standalone static PWA deployed from this repo (SETUP.md). Sync uses Supabase when `config.js` has a URL
+  and anon key; the user pastes those himself. Never ask for or commit a service_role/secret key. Bump `VERSION` in `sw.js`
+  whenever app files change, and add any new app file to its APP list.
+- The same code also runs as a Claude artifact (secondary):
+
 - Live app: Claude artifact slug `f9fd15ee-d6b5-4dbc-998b-84d4e0e4c5c8` (https://claude.ai/artifact/XsSY7WLqM9T5q8BUfstN23), owned by the repo owner.
 - Publish a single file: run `node build.js`, copy `dist/index.html` into the session's working folder, and
   `publish_files` it as `index.html` with mode "replace". (The multi-file version showed a blank page in the

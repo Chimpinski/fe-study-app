@@ -3,7 +3,8 @@
 A Duolingo-style study app for the NCEES FE Electrical and Computer exam: a path of 17 units
 (one per knowledge area in the current NCEES specification), lessons with randomized problems,
 hints and worked solutions, streaks, XP, hearts, gems, daily quests, leagues, adaptive weak-spot
-review, and timed practice exams. Progress syncs through the Claude artifact database.
+review, and timed practice exams. It runs as a standalone installable web app (PWA) with optional Supabase account sync; see SETUP.md.
+The same code also runs as a Claude artifact, where it syncs through the artifact database.
 
 ## Files
 
@@ -13,6 +14,11 @@ review, and timed practice exams. Progress syncs through the Claude artifact dat
 | `core.js` | Question engine: seeded randomness, number formatting, multiple-choice and type-in building |
 | `units1.js` … `units4.js` | The 17 units: skills, tips, Handbook pointers, problem generators, concept checks |
 | `app.js` | App shell: progress state, path, sessions, spaced repetition, streaks, leagues, exams, sync |
+| `config.js` | Supabase Project URL and anon key for account sync (empty = this device only) |
+| `manifest.webmanifest`, `sw.js`, `icons/` | Home Screen install and offline support |
+| `vendor/supabase.js` | Supabase client 2.49.1 (MIT, see vendor/LICENSE), served locally so it works offline |
+| `supabase.sql` | The one table and its row-level security rules |
+| `test/supabase.js` | Two-device sync test against a fake Supabase |
 | `test/run.js` | Runs every generator thousands of times and checks each question is well formed |
 | `test/dump.js` | Prints one sample of every generator with its answer and solution, for review |
 | `test/ui.js`, `test/sync.js` | Click-through tests in jsdom (`npm i jsdom`, then `node test/ui.js .`) |
@@ -26,6 +32,6 @@ for a string answer (give at least four distractors). Always run `node test/run.
 
 ## Publishing
 
-The live app is a Claude artifact published from these files (see `CLAUDE.md` for the slug).
-Republish to the same artifact so saved progress carries over. Do not rename `app.js` storage keys
+The web app deploys from this repo (Vercel or similar; see SETUP.md). Bump `VERSION` in `sw.js` on each release
+so phones pick up the new files. The Claude artifact copy is built with `node build.js` (see `CLAUDE.md`). Do not rename `app.js` storage keys
 (`fevolt.v1`, the `data/users/<id>/progress` document) without a migration.

@@ -6,6 +6,12 @@
 <title>FE Volt</title>
 <meta name="claude:search" content="FE Volt is a Duolingo-style study app for the NCEES FE Electrical and Computer exam. You climb a path of bite-sized lessons through all 17 exam topics, answer randomized engineering problems with hints and worked solutions, keep a daily streak, earn XP and gems, and take timed practice exams. An adaptive review drills your weakest topics. Gamified flashcard trainer, exam prep path, spaced repetition.">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FE Volt">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#2f6bff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" media="print" onload="this.media='all'">
@@ -183,11 +189,15 @@ window.__feErr=show;window.addEventListener('error',function(e){if(!window.__feS
 window.addEventListener('unhandledrejection',function(e){if(!window.__feStarted)show('Promise: '+(e.reason&&e.reason.message||e.reason));});
 setTimeout(function(){if(!window.__feStarted)show('The app did not finish loading (timed out). Scripts loaded: '+(window.FE?Object.keys(window.FE).join(','):'none'));},8000);})();
 </script>
+<script src="config.js"></script>
 <script src="core.js"></script>
 <script src="units1.js"></script>
 <script src="units2.js"></script>
 <script src="units3.js"></script>
 <script src="units4.js"></script>
 <script src="app.js"></script>
+<script>
+if ('serviceWorker' in navigator && !window.claude && location.protocol === 'https:') { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }
+</script>
 </body>
 </html>
