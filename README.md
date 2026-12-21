@@ -14,6 +14,26 @@ Open it in any modern browser. No account, no build step, no dependencies.
 
 See [CHANGELOG.md](CHANGELOG.md) for what's new in each version.
 
+## Preview
+
+<table>
+<tr>
+<td align="center" width="33%"><img src="screenshots/welcome.png" alt="Welcome" width="240"><br><sub><b>Welcome</b></sub></td>
+<td align="center" width="33%"><img src="screenshots/path.png" alt="Learning path" width="240"><br><sub><b>Learning path</b></sub></td>
+<td align="center" width="33%"><img src="screenshots/lesson.png" alt="Lesson" width="240"><br><sub><b>Lesson</b></sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="screenshots/quests.png" alt="Quest progress" width="240"><br><sub><b>Quest progress</b></sub></td>
+<td align="center" width="33%"><img src="screenshots/practice.png" alt="Practice" width="240"><br><sub><b>Practice</b></sub></td>
+<td align="center" width="33%"><img src="screenshots/league.png" alt="Leagues" width="240"><br><sub><b>Leagues</b></sub></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="screenshots/profile.png" alt="Profile and quests" width="240"><br><sub><b>Profile and quests</b></sub></td>
+<td align="center" width="33%"><img src="screenshots/settings.png" alt="Settings" width="240"><br><sub><b>Settings</b></sub></td>
+<td align="center" width="33%"><img src="screenshots/path-dark.png" alt="Dark mode" width="240"><br><sub><b>Dark mode</b></sub></td>
+</tr>
+</table>
+
 ## Features
 
 - **A path through the whole exam** — 17 units, one per knowledge area in the current NCEES specification, in exam

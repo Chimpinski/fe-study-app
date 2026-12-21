@@ -12,7 +12,7 @@ weak topics, and timed practice exams mirror the real CBT.
 - **Repo:** https://github.com/Chimpinski/fe-study-app (public, default branch `main`)
 - **Live PWA:** https://chimpinski.github.io/fe-study-app/ (GitHub Pages, serves `main` root, redeploys on every push)
 - **Secondary copy:** a Claude artifact, slug `f9fd15ee-d6b5-4dbc-998b-84d4e0e4c5c8`, built with `node build.js`
-- **Current version:** v1.2.0
+- **Current version:** v1.2.1
 - **iPhone app:** unsigned IPA built by `.github/workflows/build-ipa.yml` and published as GitHub release `vX.Y.Z` on every new `APP_VERSION` pushed to `main`. Bundle ID `com.chimpinski.fevolt`.
 - **Flarestore source:** https://chimpinski.github.io/fe-study-app/source.json (AltStore source format), listing FE Volt and Weekly Focus Tracker.
 - **Git identity:** commits are authored as the owner ("Ali"), with `Co-Authored-By: Claude <model> <noreply@anthropic.com>` as the last line. See `CLAUDE.md`.
@@ -38,6 +38,7 @@ No framework and no build step for the web app. Hand-written HTML, CSS and vanil
 - `supabase.sql` — the optional `progress` table and its row-level security.
 - `build.js` — inlines every script into `dist/index.html` (gitignored) for the Claude artifact.
 - `test/` — `run.js` (all generators), `dump.js` (sample printout), `ui.js` (click-through), `sync.js`, `supabase.js`, `synccode.js` (two-device sync against fakes). jsdom tests need `JSDOM_PATH` or a local `npm i jsdom`.
+- `screenshots/` — README preview images (iPhone 13 size, 2×), taken with Playwright from a fresh run (name "Sam", a few lessons done). Retake them when a screen changes visibly; they aren't app files, so they're not in `sw.js` or the IPA.
 - `SETUP.md` — hosting and sync setup for the owner. `README.md`, `CHANGELOG.md`, this file.
 
 ### Content
@@ -79,7 +80,7 @@ No framework and no build step for the web app. Hand-written HTML, CSS and vanil
 - **Mirrors Weekly Focus Tracker** (Chimpinski/Weekly-Focus-Tracker) on purpose: public repo, GitHub Pages, no-account sync codes on textdb.online, no accounts. The owner prefers this over Vercel or Supabase. textdb keeps no promise on retention, and the code is the only key, so every device keeps a full copy and re-uploads it.
 - **Problems are generated, never stored.** Every answer is computed from its formula, so there is no answer bank to memorize. Distractors come from real mistakes (f vs ω, forgotten √3 or 2π, wrong formula).
 - **The bottom padding lives on `#view`, not `main`.** `.wrap` sets `padding:0 16px`, which beat `main{padding-bottom}` and let the tab bar cover the end of Practice and Profile (fixed in v1.2.0). Full-screen panels centre their content with `margin:auto` on an inner box rather than `justify-content:center`, which clips the top when the content is taller than the screen.
-- **Path nodes are 70×70 circles with a 96px ring** (radius 42 in a 94 viewBox, so the stroke isn't clipped) and the Start bubble sits above the ring (`top:-60px`, `z-index:2`).
+- **Path nodes are 70×70 circles with a 96px ring** (radius 42 in a 94 viewBox, so the stroke isn't clipped) and the Start bubble sits above the ring (`top:-60px`, `z-index:2`). The current node's wrapper gets `.cur`, which adds 44px above it (unless it's first in the unit) so the bubble clears the label of the node before it.
 - **`[hidden]{display:none!important}` must stay.** Panels such as `#sess` and `#modal` set `display:flex/grid`, which beats the `hidden` attribute. Without the rule an empty full-screen panel covers the app (the v1.0.0 blank-page bug). jsdom tests cannot catch layout bugs like this, so check visual changes in a real browser.
 - **Colours use plain CSS variables** with a `prefers-color-scheme` block, not `light-dark()`, which older iOS Safari ignores.
 - **Inline `--c` on path nodes** sets the unit colour. `.node.lock` overrides it with `!important`, since inline custom properties otherwise win.
@@ -92,7 +93,6 @@ No framework and no build step for the web app. Hand-written HTML, CSS and vanil
 ## Known issues / unfinished
 - No calculator chosen yet. Problems assume an NCEES-approved scientific calculator (TI-36X Pro or Casio fx-991EX are typical).
 - Leagues use computer rivals only.
-- No README screenshots yet (Weekly Focus Tracker has a preview table). Add some when a real browser is available.
 - The iPhone build and reminders are untested on a real phone by Claude: check that notifications arrive, and that sync codes work in the app (textdb requests come from the `capacitor://localhost` origin, the same as Weekly Focus Tracker's IPA).
 - Not yet tested on a real iPhone by Claude. The owner confirmed the earlier blank page on iPhone and Windows Edge before v1.0.0.
 

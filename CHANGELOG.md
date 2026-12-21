@@ -13,6 +13,14 @@ project uses [semantic versioning](https://semver.org/).
 
 _Nothing yet._
 
+## [1.2.1] - 2026-12-21
+
+### Added
+- Screenshots in the README.
+
+### Fixed
+- The Start or Continue bubble on the path no longer covers the name of the lesson above it.
+
 ## [1.2.0] - 2026-12-21
 
 ### Added

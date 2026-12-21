@@ -6,7 +6,7 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const COURSE = 'https://courses.electricalfereview.com/courses/electrical-and-computer-fe-exam';
   const COLORS = [['#2f6bff', '#1d4fd1'], ['#12a594', '#0b7c6f'], ['#f07d19', '#c25f08'], ['#7c5cff', '#5a3ad6'], ['#e54d8a', '#bb2f68'], ['#2a9d4b', '#1c7636'], ['#d39b00', '#a87b00'], ['#0d97c7', '#0a7399']];
-  const APP_VERSION = '1.2.0'; // keep in step with CHANGELOG.md and sw.js VERSION
+  const APP_VERSION = '1.2.1'; // keep in step with CHANGELOG.md and sw.js VERSION
   const HOUR = 3600e3, HEART_MS = 4 * HOUR, MAXH = 5;
 
   /* ---------- icons ---------- */
@@ -697,7 +697,7 @@
       u.skills.forEach((s, si) => {
         const k = u.id + '.' + s.id, st = peek(k) || { l: 0 }, lvl = S.tested[u.id] ? 3 : st.l, can = skillOpen(k), isCur = k === cur;
         const cls = !can ? 'lock' : lvl >= 3 ? 'done' : '';
-        html += `<div class="nodewrap" style="transform:translateX(${OFF[si % OFF.length]}px)"><button class="node ${cls}" style="--c:${c};--cd:${cd}" data-k="${k}" aria-label="${esc(s.name)}, ${can ? `level ${lvl} of 3` : 'locked'}">${isCur ? `<span class="bubble" style="--c:${c}">${lvl ? 'Continue' : 'Start'}</span>` : ''}${can && lvl < 3 ? ring(lvl, c) : ''}${!can ? I.lock : lvl >= 3 ? I.check : I.star}</button><div class="nlabel">${esc(s.name)}</div></div>`;
+        html += `<div class="nodewrap${isCur ? ' cur' : ''}" style="transform:translateX(${OFF[si % OFF.length]}px)"><button class="node ${cls}" style="--c:${c};--cd:${cd}" data-k="${k}" aria-label="${esc(s.name)}, ${can ? `level ${lvl} of 3` : 'locked'}">${isCur ? `<span class="bubble" style="--c:${c}">${lvl ? 'Continue' : 'Start'}</span>` : ''}${can && lvl < 3 ? ring(lvl, c) : ''}${!can ? I.lock : lvl >= 3 ? I.check : I.star}</button><div class="nlabel">${esc(s.name)}</div></div>`;
       });
       html += `<div class="nodewrap"><button class="node ${done ? 'done' : 'lock'}" data-rev="${ui}" aria-label="${esc(u.title)} unit review">${I.trophy}</button><div class="nlabel">Unit review</div></div></div></section>`;
     });
