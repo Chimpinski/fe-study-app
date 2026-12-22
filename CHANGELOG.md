@@ -13,6 +13,14 @@ project uses [semantic versioning](https://semver.org/).
 
 _Nothing yet._
 
+## [1.3.0] - 2026-12-22
+
+### Changed
+- **Volt got a lot meaner, and a lot more desperate.** All the reminder lines are rewritten: harsher berating and
+  all-caps begging ("ALI DO A LESSON PLEASEEEEEEE"). There are now 108 of them, up from 96.
+- Reminders use your name (from Settings) in titles and lines, like "Save your streak, Ali!".
+- Reminders already scheduled on your phone switch to the new lines the next time the app opens.
+
 ## [1.2.1] - 2026-12-21
 
 ### Added

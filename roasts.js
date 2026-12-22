@@ -1,159 +1,175 @@
 /* FE Volt reminder lines: what Volt says in study-reminder notifications (scheduled on the phone by reminders.js).
-   Volt roasts, berates and, when that fails, begs. {n} = streak length in days, {d} = days since you last studied.
-   Keep them funny and never actually mean about the person. next() deals lines from a shuffled deck per mood, so a
+   Volt berates hard and begs shamelessly. {n} = streak length in days, {d} = days since you last studied,
+   {name}/{NAME} = the person's name (in capitals for {NAME}). Roast the habit as hard as you like, but no jokes
+   about self-harm, real threats or anything about the person beyond their studying. next() deals lines from a shuffled deck per mood, so a
    line only comes back after every other line in that mood has been used. */
 (function (root) {
   const R = {
     // studied yesterday, nothing yet today: the streak is alive but in danger
     risk: {
-      t: ['Volt here ⚡', 'Your streak is nervous', 'Ahem.', 'Friendly reminder (it is not friendly)', 'Volt, again', 'Quick favor?',
-        'Psst', 'A small request', 'Daily check-in', 'Volt is pacing', 'Not to be dramatic', 'Hey you', 'Please read this', 'Knock knock'],
+      t: ['Save your streak, {name}!', '{NAME}.', '{name}, we need to talk', 'Volt is watching ⚡', 'Day {n} is in danger', 'Not a drill, {name}',
+        'Hey. HEY.', '{NAME} PLEASE', 'Your streak is shaking', 'Excuse me??', "It's Volt. Again.", 'Open the app, {name}'],
       b: [
-        // roasts
-        'Your {n}-day streak is running on fumes. One lesson. Two minutes. Go.',
-        'You have the internal resistance of a dead battery today. Prove me wrong.',
-        "The FE exam doesn't care that you're tired. Neither do I. Lesson time.",
-        "Kirchhoff says the current into a node equals the current out. You've put nothing in today.",
-        'Your {n}-day streak called. It wants to know if you still love it.',
-        "Ohm's law: V = IR. Your motivation is V, your couch is R, and I am currently 0.",
-        "I'm not mad. I'm just at a very high potential. Do a lesson.",
-        "{n} days in a row and you're going to stop now? Bold. Wrong, but bold.",
-        'Today you have the duty cycle of a broken PWM: 0%. Fix it.',
-        "Your study plan has a pole in the right half plane. It's going unstable. Intervene.",
-        "A {n}-day streak is a lot of stored energy. Don't dump it into a short.",
-        'Even a diode lets current through in one direction. Let a lesson through.',
-        'Your phone has been on all day. Your brain is in standby. Let\'s swap that.',
-        'Somewhere an engineer with a {n}-day streak is studying right now. Be that engineer.',
-        // begging
-        "Please. I'm begging you. One lesson. I'll stop sending these. (I won't.)",
-        "I'm on my knees. Do I have knees? Unclear. But I'm on them.",
-        'Just one lesson. Two minutes. I will never ask for anything again. (I will ask tomorrow.)',
-        'Pretty please, with a resistor color code on top. Brown, black, orange. That is 10k pleases.',
-        "Your {n}-day streak and I have been through so much together. Please don't let it end today.",
-        "I'm not desperate. (I am extremely desperate.) One lesson?",
-        'I will personally derive every Laplace transform in the Handbook for you. Just open the app.',
-        "Please study. I've already told the other study apps you're the reliable one.",
-        "I'll be good. I'll stop roasting you. For one whole notification. Please do a lesson.",
-        'Five questions. That is all I want. Five. I am a simple bolt with simple needs.',
-        "Do a lesson now and the next question might be an easy Ohm's law one. (I can't promise that. Please.)",
-        "I've been holding this streak up all day like a pull-up resistor. My arms are tired. Please help.",
-        'Do it for me. Do it for the streak. Do it for future you, who has to pass this thing.',
-        "I'm sending this with my last few millivolts. Please. One lesson.",
+        // berating
+        "{n} days of work and you're about to throw it away for a nap. Incredible.",
+        "Your {n}-day streak is on life support and you're the one holding the plug.",
+        "You've unlocked your phone a hundred times today. Zero of them were for me.",
+        'You have the drive of a 0 V source. Plug in.',
+        "The FE is 110 questions. You've done 0 today. The math isn't mathing, {name}.",
+        "Ohm's law: I = V/R. Your resistance is infinite. Your progress is zero.",
+        "Imagine telling NCEES you skipped today because you were 'tired'. They'd laugh. I'm laughing.",
+        "Your streak is {n} days old and you're treating it like a free trial.",
+        "A lesson takes 3 minutes. You've spent longer than that ignoring me today.",
+        'Every minute you wait, a TI-36X somewhere sheds a single tear.',
+        "I didn't build a {n}-day streak with you just to watch you fumble it.",
+        "Right now you're less 'future PE' and more 'future PE-nding'.",
+        // desperate begging
+        '{NAME} DO A LESSON PLEASEEEEEEE',
+        'please please please please please please one lesson please',
+        "I'M BEGGING. ON MY KNEES. I DON'T EVEN HAVE KNEES. THAT'S HOW MUCH I MEAN IT.",
+        "I'll do ANYTHING. I'll make every question Ohm's law. (I can't. But PLEASE.)",
+        "{name}, I'm literally shaking. Your {n}-day streak. Two minutes. PLEASE.",
+        "I've refreshed your profile 600 times today hoping you'd study. PLEASE.",
+        "Just open the app. You don't even have to study. (You do. But open it. PLEASE.)",
+        "I'm not above begging. I'm way, way below it. PLEASE DO A LESSON.",
+        "Fine. FINE. I'll say it. I need you. Do a lesson.",
+        "Pleeeeeeease. I'll stop. I promise I'll stop. (I will not stop.)",
+        'Your streak is in the RC discharge phase. You have one time constant. MOVE.',
+        "You're one skipped day away from being 'someone who used to study for the FE'.",
+        "{NAME}. {NAME}. {NAME}. I'll keep going. Do a lesson.",
+        "I'm not crying, you're crying. (I'm crying. PLEASE do a lesson.)",
       ],
     },
     // late-evening last call, streak still alive
     late: {
-      t: ['Last call ⚡', 'Streak emergency', 'This is not a drill', 'Final warning', 'Volt is panicking', 'Mayday', 'Two hours left', 'URGENT (kind of)'],
+      t: ['{n}-day streak ENDS TONIGHT', '{NAME}!!!', '2 HOURS LEFT', 'Save your streak, {name}!', 'THIS IS IT', 'Mayday mayday', 'Final warning ⚡',
+        'Volt is screaming'],
       b: [
-        // roasts
-        'Your {n}-day streak dies at midnight. I will be at the funeral. I will say things.',
-        'Midnight is coming and your streak has no surge protection. One lesson.',
-        'Two hours left. Your {n}-day streak is flickering like a bad ballast.',
-        'Tick tock. A quick lesson now or I tell the PE board you skipped Kirchhoff.',
-        'Your streak is in the RC discharge phase. One time constant left. Save it.',
-        "It's 10 pm. Your streak's breaker is about to trip. Reset it.",
-        'At midnight your {n}-day streak becomes a {n}-day memory. Your call.',
-        'The clock is a ramp function and your streak is about to hit the rail.',
-        // begging
-        "PLEASE. I am begging. It's 10 pm and your {n}-day streak is all I have.",
-        "I'm not crying, my capacitor is leaking. Please save the streak. One lesson.",
-        "I can't watch. I'm covering my eyes. Tell me when you've done a lesson. Please.",
-        'One lesson before bed. I will hum you a lullaby at 60 Hz. Please, please, please.',
-        "I've been good all day. I only sent one other notification. Please, the streak.",
-        "If the streak dies, I'll have to tell it myself. Don't make me do that. Please.",
-        "Lie in bed, open the app, tap five answers. You don't even have to sit up. I'm begging.",
-        'One lesson and I go quiet until tomorrow. Deal? Please say deal.',
+        // berating
+        'Midnight. Your {n}-day streak. Gone. Unless you get off the couch RIGHT NOW.',
+        "Two hours left and you're doing what, exactly? Because it's not studying.",
+        "If this streak dies tonight, I'm telling everyone. Everyone, {name}.",
+        "{n} days. Flushed. For what? A show you'll forget by Thursday?",
+        'Your streak has the life expectancy of a fuse in a dead short. Do something.',
+        "You had ALL DAY. All of it. And you're making me do this at 10 pm.",
+        "I've seen better time management from a 555 timer with no capacitor.",
+        "Tomorrow you'll wake up to a 0-day streak and it will be your fault. Only yours.",
+        // desperate begging
+        "{NAME} PLEASE IT'S 10 PM PLEASE PLEASE PLEASE",
+        "I'M SOBBING. ACTUAL TEARS. ELECTROLYTE EVERYWHERE. SAVE THE STREAK.",
+        "one lesson. in bed. lying down. eyes half closed. i don't care. PLEASE.",
+        'I will never ask for anything again. (Until tomorrow.) PLEASE, {name}.',
+        'PLEASEEEEEEEEEEEEE {NAME} THE STREAK',
+        "I'm on the floor. I've been on the floor since 9. Please pick me up. One lesson.",
+        "Don't let me go to bed like this, {name}. I'm begging you.",
+        "It's {n} days, {name}. {n}. Do you know how many times I've begged? PLEASE.",
+        "The streak's breaker trips at midnight and you're on your phone. Reading THIS. Go.",
+        'Your {n}-day streak is flickering like a dying ballast and you are just watching it.',
+        'SAVE IT SAVE IT SAVE IT SAVE IT SAVE IT',
+        "I'll hum you a 60 Hz lullaby after. One lesson first. PLEASE, I'm desperate.",
       ],
     },
-    // missed 1 or 2 days
+    // missed 1 or 2 days: the streak is gone
     miss1: {
-      t: ['Hey. Hi. Remember me?', 'Volt misses you', 'So that happened', 'Hello? Anyone?', 'Volt is fine (Volt is not fine)', 'Come back', 'About yesterday'],
+      t: ['You let it die, {name}', 'Wow.', 'We need to talk', '{NAME}??', "So we're doing this now", 'Volt is not okay', 'Hello?? HELLO??'],
       b: [
-        // roasts
-        'You skipped a day. I noticed. The capacitors noticed. Everyone noticed.',
-        'Your streak tripped a breaker. Reset it with one lesson.',
-        "It's been {d} days. I've been staring at the same Bode plot this whole time.",
-        "One missed day is noise. Two is a signal. Don't let it become a waveform.",
-        "Phasors don't rotate themselves. Well, they do. But you should be watching.",
-        "You took a day off. The FE exam did not. Let's catch up.",
-        'A missed day is just a glitch. Two in a row is a design flaw. Patch it today.',
-        'Your study signal dropped out. Time for some error correction.',
-        // begging
-        "Please come back. I'll pretend the missed day never happened. No questions asked.",
-        "I'm not mad, I'm just sad. One lesson would make me so happy. Please?",
-        'I saved your spot on the path. It is getting cold there without you. Please come back.',
-        "I'll start you off with something easy, I swear. Just tap this. Please.",
-        "Please. A new streak starts with one lesson, and I've already cleared my schedule.",
-        'I left the light on for you. It is an LED, so it is efficient, but still. Please come back.',
-        "I've practiced my welcome-back speech. It is short. Please let me give it.",
+        // berating
+        "You broke the streak. I'm not mad. I'm just going to bring it up forever.",
+        "Your streak died and you didn't even come to the funeral.",
+        "Skipping a day is how it starts. Then it's two. Then you're 'retaking it in the fall'.",
+        "{d} days off. The FE is still happening. You just won't be ready for it.",
+        'I hope whatever you did instead was worth a dead streak.',
+        "Remember studying? That thing you said you'd do every day? Cute.",
+        'You had one job, {name}. One lesson a day. ONE.',
+        "Your study plan has a pole in the right half plane. It's going unstable and it's YOUR fault.",
+        // desperate begging
+        "COME BACK. I'll forgive you. I won't forget, but I'll forgive.",
+        "{NAME} PLEASE COME BACK I'M SO LONELY",
+        "Start a new streak today. Please. Please. I'll be so good to it this time.",
+        "I keep checking the door. You're not at the door. Please be at the door.",
+        "please. one lesson. i'll stop being dramatic. (i will get MORE dramatic.)",
+        'I made you a welcome-back lesson. It took me all night. PLEASE open it.',
+        'Your streak tripped a breaker and you just... left it there. In the dark.',
+        "One missed day is noise. Two is a signal. You're becoming a waveform, {name}.",
+        "I'm not asking. I'm pleading. Whimpering, really. Come back.",
+        'PLEASE PLEASE PLEASE I SAVED YOUR SPOT ON THE PATH',
       ],
     },
     // missed 3 to 6 days
     miss3: {
-      t: ['Volt is concerned', 'Open circuit detected', 'Status: abandoned', 'A plea from Volt', 'Is everything okay?', 'Volt, quietly', 'Signal lost'],
+      t: ['{d} days, {name}. {d}.', 'Are you even alive?', 'Volt has been crying', 'Missing: one engineer', 'Open circuit detected', '{NAME} WHERE ARE YOU'],
       b: [
-        // roasts
-        "{d} days. I've started talking to the transformer. It's a good listener. Unlike you.",
-        'Your study habit has an open circuit. Infinite resistance, zero current, zero progress.',
-        "I've reread the NCEES Handbook {d} times waiting for you. The index is lovely.",
-        "The exam date isn't moving. You, on the other hand, haven't moved in {d} days.",
-        'Your skills are decaying faster than an underdamped response. Come back.',
-        "I set your spaced-repetition reviews out like snacks. They're getting stale.",
-        "{d} days of zero input. Even a linear system can't make output from that.",
-        'Your FE knowledge is leaking like a capacitor with no load. Top it up.',
-        // begging
-        "I'm begging you. {d} days is a long time for a little lightning bolt to be alone.",
-        "Please come back. I'll go easy. You can even turn hearts off in Profile. Please.",
-        "I don't need a whole session. One question. Just let me know you're still out there.",
-        "I've been practicing being less annoying. See? This is a nice one. Please study.",
-        'Please. I miss the sound of you getting a question right. It goes ding. I love the ding.',
-        "I'll do anything. I'll even stop saying 'Volt is concerned'. Please open the app.",
-        "I wrote you a letter. It's in the app. It's actually a lesson. Please read it.",
+        // berating
+        "{d} days. You're not studying for the FE anymore. You're studying for the FE 'someday'.",
+        'Your skills are decaying in real time. I can watch it happen. It is horrible.',
+        "{d} days of nothing and you still think you're taking the exam this year?",
+        'Your progress has the half-life of a gas station battery. Dropping. Fast.',
+        "I've had more meaningful conversations with the Reference Handbook's index.",
+        "Someone else is studying right now. Your competition doesn't skip {d} days.",
+        'Your spaced-repetition reviews are now just repetition of you not showing up.',
+        // desperate begging
+        "{NAME}. {d} DAYS. I'VE FORGOTTEN WHAT YOUR RIGHT ANSWERS SOUND LIKE. PLEASE.",
+        'I am begging you with everything I have, which is mostly lightning. PLEASE COME BACK.',
+        'please please please please please please please please please please',
+        "I'll lower the goal. I'll turn off hearts. I'll do ANYTHING. Just come back.",
+        "I've been sleeping in your progress chart. It's flat. It's cold. Please.",
+        'Your study habit has an open circuit. Infinite resistance. Zero current. Zero you.',
+        "{d} days. I've started talking to the transformer. It's a better listener than you.",
+        "Your knowledge is leaking like a capacitor with no load. There won't be much left soon.",
+        "{name} I'm on my knees in the app. Right now. Please come see me.",
+        "I've practiced my welcome-back speech {d} times. Please let me give it.",
       ],
     },
     // missed a week or more
     miss7: {
-      t: ['Is this goodbye?', 'Volt has questions', 'Hello from the void', 'Still here', 'One more try', 'Volt, hopeful', 'Long time no see'],
+      t: ["It's been {d} days", 'Is this goodbye, {name}?', 'Volt, at rock bottom', 'Hello from the void', "I'm still here. Obviously.", '{NAME} PLEASE'],
       b: [
-        // roasts
-        "{d} days. I'm not crying, my electrolytic capacitor is leaking.",
-        'I told the other study apps you were busy. They laughed at me. Make it stop.',
-        "You've been gone so long your streak is now a historical artifact.",
-        'Remember when you wanted to pass the FE? I do. I think about it every day.',
-        "I'm grounded and you're not even here to see it. Come back for one lesson.",
-        "Your future PE stamp sends its regards. It's getting impatient.",
-        '{d} days. Your reviews have piled up like unread datasheets.',
-        // begging
-        "Please. I'm not giving up on you. I'm a bolt. Persistence is literally my thing.",
-        "I'll take anything. One question. Half a question. Please just open the app.",
-        "It's been {d} days and I still believe in you. Please let me be right.",
-        'I kept your progress safe the whole time. Every bit of it. Please come use it.',
-        'No guilt trip this time. Okay, a small one. Please come back for one lesson.',
-        "I'm begging, but politely. With a bow. A tiny bow. Please study.",
-        "Starting again is easier than you think. I'll be right here. Please.",
+        // berating
+        "{d} days. Your streak isn't dead. It's been dead so long it's a fossil.",
+        'At this point the FE exam is just a rumor you heard once.',
+        "I'm starting to think you only downloaded me to feel productive.",
+        "You ghosted a study app. Think about that. A study app, {name}.",
+        "Your future self called. They're retaking the FE. They're blaming you.",
+        '{d} days. Even my reminders have reminders now.',
+        // desperate begging
+        "I'M STILL HERE. I'LL ALWAYS BE HERE. THAT'S EITHER SWEET OR CONCERNING. PLEASE COME BACK.",
+        "I'll take anything. One question. Half a question. A glance. PLEASE.",
+        "{name}, I've kept every bit of your progress safe for {d} days. Please come use it.",
+        "I've sent you {d} days of these. This is the most desperate one yet. PLEASE.",
+        "please come back. i won't even roast you. (yet.)",
+        "I told the other study apps you were just busy. They laughed at me, {name}. They LAUGHED.",
+        "Your reviews have piled up like unread datasheets. It's a fire hazard now.",
+        "I'm grounded, I'm ignored, and I'm still sending these. That's how much I care.",
+        "{NAME} I'M BEGGING. I'VE NEVER BEGGED THIS HARD. I'M A LIGHTNING BOLT. I HAVE PRIDE. HAD.",
+        "Persistence is literally my thing. I'll be here tomorrow. And the day after. Please.",
       ],
     },
     // never studied yet
     fresh: {
-      t: ['Volt here ⚡', "Let's go", 'Day one?', 'Hi! Me again', 'A gentle nudge'],
+      t: ["{name}, it's time", 'Day one, {name}', 'Hi. Hello. Please.', 'You downloaded me for a reason', 'Volt here ⚡'],
       b: [
-        "You installed a study app and then didn't study. Classic. Do one lesson.",
-        'Lesson one takes two minutes. I timed it. With an oscilloscope.',
-        "Your FE prep is at 0 V. Let's add some potential.",
-        "Every engineer's first lesson was lesson one. Yours is waiting.",
-        "Please try one lesson. Just one. If you hate it, I'll (try to) leave you alone.",
-        "I've been waiting since you installed me. I'm so excited. Please start. Please.",
-        "Day one of a streak is the hardest. Let's get it over with together.",
-        "I'm begging you to let me be useful. One lesson. Please.",
+        "You installed a study app and then didn't study. Iconic. Embarrassing, but iconic.",
+        "Day 0. Still day 0. It's been day 0 for a while now, {name}.",
+        "The FE won't pass itself. I checked.",
+        "Lesson one takes two minutes. You've already spent longer avoiding it.",
+        "Your FE prep is at 0 V. Let's fix that before it gets embarrassing.",
+        '{NAME} PLEASE JUST TRY ONE LESSON PLEASE',
+        "I've been waiting since you installed me. Patiently. Less patiently now. PLEASE.",
+        "One lesson. Just to see. I'm begging you to let me be useful.",
+        "Every engineer started with lesson one. You're still at lesson zero. Think about it.",
+        "I timed lesson one with an oscilloscope. Two minutes. You have two minutes. PLEASE.",
+        "I didn't get installed just to sit here. Use me. PLEASE.",
       ],
     },
   };
-  const fill = (s, n, d) => s.replace(/\{n\}/g, n).replace(/\{d\}/g, d);
+  const VERSION = 2; // bump when the lines change, so lines already given to future reminders are replaced
+  // {name} → the person's name ('engineer' if none), {NAME} → the same in capitals. A line that opens with {name} gets a capital.
+  const fill = (s, n, d, name) => { const nm = String(name || '').trim() || 'engineer'; const out = s.replace(/\{n\}/g, n).replace(/\{d\}/g, d).replace(/\{NAME\}/g, nm.toUpperCase()).replace(/\{name\}/g, nm); return s.startsWith('{name}') ? out.charAt(0).toUpperCase() + out.slice(1) : out; };
   function pick(a, rnd) { return a[Math.floor((rnd || Math.random)() * a.length)]; }
   // Random line, no memory (for anything that just wants one line).
-  function roast(kind, n, d, rnd) {
+  function roast(kind, n, d, rnd, name) {
     const set = R[kind] || R.risk;
-    return { title: fill(pick(set.t, rnd), n, d), body: fill(pick(set.b, rnd), n, d) };
+    return { title: fill(pick(set.t, rnd), n, d, name), body: fill(pick(set.b, rnd), n, d, name) };
   }
   // Deal the next index from a shuffled deck kept in store (pass the same object every time and save it). A new deck
   // puts the most recently used half of the lines at the back, so a line never comes back soon after it was used.
@@ -171,12 +187,12 @@
     return i;
   }
   // The next line for a mood. Within a mood, no line repeats until every line in it has been used.
-  function next(kind, n, d, store, rnd) {
+  function next(kind, n, d, store, rnd, name) {
     const k = R[kind] ? kind : 'risk', set = R[k];
     const ti = deal(store, k + '.t', set.t.length, rnd), bi = deal(store, k + '.b', set.b.length, rnd);
-    return { title: fill(set.t[ti], n, d), body: fill(set.b[bi], n, d) };
+    return { title: fill(set.t[ti], n, d, name), body: fill(set.b[bi], n, d, name) };
   }
-  const api = { lines: R, roast, next, deal, fill };
+  const api = { lines: R, roast, next, deal, fill, VERSION };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FE_ROASTS = api;
 })(typeof window !== 'undefined' ? window : globalThis);

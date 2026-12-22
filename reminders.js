@@ -16,7 +16,7 @@
   const dayDiff = (a, b) => Math.round((parse(b) - parse(a)) / 864e5); // b − a in whole days
   const kindFor = missed => missed < 0 ? 'fresh' : missed === 0 ? 'risk' : missed <= 2 ? 'miss1' : missed <= 6 ? 'miss3' : 'miss7';
 
-  // The slots to schedule, in local time. o = { now: Date, hour: 6–22, last: 'YYYY-MM-DD' or '', n: streak, days }
+  // The slots to schedule, in local time. o = { now: Date, hour: 6–22, last: 'YYYY-MM-DD' or '', n: streak, days, name }
   function plan(o) {
     const now = o.now || new Date(), want = Number.isInteger(o.hour) ? Math.min(23, Math.max(0, o.hour)) : 19;
     const last = /^\d{4}-\d{2}-\d{2}$/.test(o.last || '') ? o.last : '', n = o.n || 0, out = [];
@@ -37,8 +37,8 @@
     roasts = roasts || root.FE_ROASTS;
     store.decks = store.decks || {}; const old = store.given || {}, given = {};
     const list = plan(o).map(s => {
-      const key = s.day + '|' + s.slot + '|' + s.kind + '|' + s.n;
-      const m = old[key] || roasts.next(s.kind, s.n, s.d, store.decks, rnd);
+      const key = [s.day, s.slot, s.kind, s.n, o.name || '', roasts.VERSION || 1].join('|'); // new lines or a new name → new words
+      const m = old[key] || roasts.next(s.kind, s.n, s.d, store.decks, rnd, o.name);
       given[key] = m;
       return { id: s.id, title: m.title, body: m.body, at: s.at, kind: s.kind };
     });

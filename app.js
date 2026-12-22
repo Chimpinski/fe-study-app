@@ -6,7 +6,7 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const COURSE = 'https://courses.electricalfereview.com/courses/electrical-and-computer-fe-exam';
   const COLORS = [['#2f6bff', '#1d4fd1'], ['#12a594', '#0b7c6f'], ['#f07d19', '#c25f08'], ['#7c5cff', '#5a3ad6'], ['#e54d8a', '#bb2f68'], ['#2a9d4b', '#1c7636'], ['#d39b00', '#a87b00'], ['#0d97c7', '#0a7399']];
-  const APP_VERSION = '1.2.1'; // keep in step with CHANGELOG.md and sw.js VERSION
+  const APP_VERSION = '1.3.0'; // keep in step with CHANGELOG.md and sw.js VERSION
   const HOUR = 3600e3, HEART_MS = 4 * HOUR, MAXH = 5;
 
   /* ---------- icons ---------- */
@@ -241,11 +241,11 @@
   function remSoon() { if (native()) { clearTimeout(remT); remT = setTimeout(() => remApply(), 1500); } }
   async function remApply(force) {
     const N = native(), R = window.FE_REMIND; if (!N || !R) return;
-    const me = remLocal(), sig = [today(), lastStudy(), streak(), me.on && remPerm !== 'denied' ? me.hour : '-'].join('|');
+    const me = remLocal(), sig = [today(), lastStudy(), streak(), me.on && remPerm !== 'denied' ? me.hour : '-', S.name || ''].join('|');
     if (!force && sig === remSig) return;
     remSig = sig;
     let list = [];
-    if (me.on && remPerm !== 'denied') { const st = remLines(); list = R.schedule({ now: new Date(), hour: me.hour, last: lastStudy(), n: streak() }, st); remLinesSave(st); }
+    if (me.on && remPerm !== 'denied') { const st = remLines(); list = R.schedule({ now: new Date(), hour: me.hour, last: lastStudy(), n: streak(), name: S.name }, st); remLinesSave(st); }
     try { await N.cancel({ notifications: R.ALL_IDS.map(id => ({ id })) }); } catch (e) { }
     if (list.length) {
       try { await N.schedule({ notifications: list.map(x => ({ id: x.id, title: x.title, body: x.body, schedule: { at: x.at, allowWhileIdle: true } })) }); }
@@ -271,7 +271,7 @@
   async function remTest() {
     const N = native(), RO = window.FE_ROASTS; if (!N) return;
     const st = remLines(); st.decks = st.decks || {};
-    const n = streak(), m = RO ? RO.next(n ? 'risk' : 'fresh', n, 0, st.decks) : { title: 'FE Volt', body: 'Time to study.' }; remLinesSave(st);
+    const n = streak(), m = RO ? RO.next(n ? 'risk' : 'fresh', n, 0, st.decks, undefined, S.name) : { title: 'FE Volt', body: 'Time to study.' }; remLinesSave(st);
     try { await N.schedule({ notifications: [{ id: REM_TEST, title: m.title, body: m.body, schedule: { at: new Date(Date.now() + 5000) } }] }); toast('Test coming in 5 seconds. Lock your phone to see it like a real one.'); }
     catch (e) { toast('Couldn\'t schedule a notification: ' + (e && e.message || e)); }
   }
@@ -283,7 +283,7 @@
     const body = {
       web: '<p class="small muted">Study reminders come with the FE Volt iPhone app, which schedules them on your phone. A web page can\'t send them while it\'s closed.</p>',
       denied: '<p class="small">Notifications are blocked for FE Volt. Turn them on in iPhone <b>Settings → Notifications → FE Volt</b>, then come back here.</p>',
-      off: `<p class="small muted">If you haven't studied by your chosen time, Volt sends you a notification. If your streak is on the line, there's a last call at 10 pm. Volt roasts you, then begs.</p>${pickHour}<button class="btn wide" id="rm-on" style="margin-top:10px">Turn on reminders</button><p class="small" id="rm-msg" style="margin:8px 0 0"></p>`,
+      off: `<p class="small muted">If you haven't studied by your chosen time, Volt sends you a notification. If your streak is on the line, there's a last call at 10 pm. Volt will berate you. Then it will beg. Loudly.</p>${pickHour}<button class="btn wide" id="rm-on" style="margin-top:10px">Turn on reminders</button><p class="small" id="rm-msg" style="margin:8px 0 0"></p>`,
       on: `<p class="small muted">Volt checks in at your chosen time on any day you haven't studied yet, with a last call at 10 pm while your streak is alive. If you study on another device, open FE Volt here once so it knows.</p>${pickHour}<div class="row" style="margin-top:10px"><button class="btn ghost" id="rm-test">Send a test</button><button class="btn ghost" id="rm-off">Turn off</button></div><p class="small" id="rm-msg" style="margin:8px 0 0"></p>`,
     }[st];
     return `<div class="card"><h3>Study reminders</h3>${body}</div>`;

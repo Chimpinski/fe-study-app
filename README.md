@@ -61,7 +61,7 @@ See [CHANGELOG.md](CHANGELOG.md) for what's new in each version.
   your other devices. Both copies are merged, so one device can't wipe the other's progress. The code is the only
   key to your progress, so treat it like a password.
 - **Study reminders from Volt** (iPhone app) — pick a time, and on days you haven't studied Volt roasts you, berates
-  you, and when that fails, begs. A last call at 10 pm saves your streak. 96 lines, dealt so you rarely see a repeat.
+  you, and when that fails, begs. A last call at 10 pm saves your streak. 108 lines, by name, dealt so you rarely see a repeat.
 - **Works offline** and installs to your Home Screen.
 
 ## Install the iPhone app (Flarestore)
@@ -105,7 +105,7 @@ python -m http.server 8000    # then open http://localhost:8000
 | `core.js` | Question engine: seeded randomness, formatting, multiple choice and type-in |
 | `units1.js` … `units4.js` | The 17 units: skills, tips, Handbook pointers, problem generators, concept checks |
 | `app.js` | App shell: progress, path, lessons, spaced repetition, streaks, leagues, exams, sync |
-| `roasts.js` | Volt's 96 reminder lines (roasts and begging) and the no-repeat picker |
+| `roasts.js` | Volt's 108 reminder lines (berating and desperate begging, with your name) and the no-repeat picker |
 | `reminders.js` | Works out the next 30 days of reminders for the iPhone app |
 | `package.json`, `capacitor.config.json` | iPhone app build only (Capacitor) |
 | `.github/workflows/` | `build-ipa.yml` builds and releases the IPA; `source.yml` + `make-source.py` keep `source.json` (the Flarestore source) current |

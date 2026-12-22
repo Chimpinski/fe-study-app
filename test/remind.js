@@ -42,6 +42,13 @@ for (const [k, set] of Object.entries(RO.lines)) {
   const recent = new Set(seen.slice(-Math.floor(set.b.length / 2)));
   ok(again.every(s => !recent.has(s)), k + ': the next round starts with lines not used recently');
 }
+// --- names: {name} and {NAME} fill in, with a fallback when no name is set ---
+ok(RO.fill('{NAME} PLEASE, {name}', 3, 1, 'Ali') === 'ALI PLEASE, Ali' && RO.fill('{name}, hi', 3, 1, '') === 'Engineer, hi', 'name placeholders and fallback');
+for (const [k, set] of Object.entries(RO.lines)) for (const x of [...set.t, ...set.b]) { const f = RO.fill(x, 12, 4, 'Ali'); ok(!/[{}]/.test(f) && f.length <= 110, k + ' line fills cleanly and fits a notification: ' + f); }
+const named = RE.schedule({ now: at('2026-12-21', 9), hour: 19, last: '2026-12-20', n: 12, name: 'Ali' }, {}, RO);
+ok(named.some(x => /Ali|ALI/.test(x.title + x.body)), 'scheduled reminders use the name');
+const oldStore = { decks: {}, given: { ['2026-12-21|main|risk|12']: { title: 'old', body: 'old line' } } };
+ok(RE.schedule({ now: at('2026-12-21', 9), hour: 19, last: '2026-12-20', n: 12 }, oldStore, RO).every(x => x.body !== 'old line'), 'lines given before an update are replaced');
 console.log('reminder lines:', Object.values(RO.lines).reduce((a, s) => a + s.b.length, 0));
 const st = {}; const a1 = RE.schedule({ now: at('2026-12-21', 9), hour: 19, last: '2026-12-20', n: 12 }, st, RO);
 const a2 = RE.schedule({ now: at('2026-12-21', 12), hour: 19, last: '2026-12-20', n: 12 }, st, RO);

@@ -12,7 +12,7 @@ weak topics, and timed practice exams mirror the real CBT.
 - **Repo:** https://github.com/Chimpinski/fe-study-app (public, default branch `main`)
 - **Live PWA:** https://chimpinski.github.io/fe-study-app/ (GitHub Pages, serves `main` root, redeploys on every push)
 - **Secondary copy:** a Claude artifact, slug `f9fd15ee-d6b5-4dbc-998b-84d4e0e4c5c8`, built with `node build.js`
-- **Current version:** v1.2.1
+- **Current version:** v1.3.0
 - **iPhone app:** unsigned IPA built by `.github/workflows/build-ipa.yml` and published as GitHub release `vX.Y.Z` on every new `APP_VERSION` pushed to `main`. Bundle ID `com.chimpinski.fevolt`.
 - **Flarestore source:** https://chimpinski.github.io/fe-study-app/source.json (AltStore source format), listing FE Volt and Weekly Focus Tracker.
 - **Git identity:** commits are authored as the owner ("Ali"), with `Co-Authored-By: Claude <model> <noreply@anthropic.com>` as the last line. See `CLAUDE.md`.
@@ -26,7 +26,7 @@ No framework and no build step for the web app. Hand-written HTML, CSS and vanil
 - `units1.js` … `units4.js` — the 17 units. Each unit: `{n, id, title, q, mid, ch, industry, skills:[{id, name, ref, tip, g:[generators], cq:[concept items]}]}`.
 - `app.js` — the app shell (one IIFE): state, sync, path, sessions, spaced repetition, streaks, quests, leagues, exams, views. `APP_VERSION` sits at the top.
 - `config.js` — optional Supabase URL and anon key (empty = no Supabase).
-- `roasts.js` — Volt's reminder lines (`FE_ROASTS`), six moods: `risk`, `late`, `miss1`, `miss3`, `miss7`, `fresh`, each with roast and begging lines (96 bodies). `next(kind, n, d, decks)` deals from a shuffled deck per mood, so no line repeats until the mood's deck is used up, and a new deck puts the last half used at the back.
+- `roasts.js` — Volt's reminder lines (`FE_ROASTS`), six moods: `risk`, `late`, `miss1`, `miss3`, `miss7`, `fresh`, each with berating and desperate begging lines (108 bodies, owner asked for Duolingo-level guilt: caps, PLEASEEEE, name-calling the habit). `{name}`/`{NAME}` fill with `S.name` (fallback 'engineer'). `next(kind, n, d, decks, rnd, name)` deals from a shuffled deck per mood, so no line repeats until the mood's deck is used up, and a new deck puts the last half used at the back. Bump `VERSION` in roasts.js whenever the lines change: reminders.js keys the lines it already gave to future slots by it (and by the name), so phones pick up the new lines instead of keeping 30 days of old ones.
 - `reminders.js` — `FE_REMIND.plan()` works out the next 30 days of reminder slots (local time) and `schedule()` attaches lines, keeping the line already given to a slot. Rules: chosen hour on days not yet studied; 10 pm last call while the streak is alive; after 10 missed days only every third day. Ids 1000+k (main) and 2000+k (last call), 3000 = test.
 - `package.json`, `capacitor.config.json` — only for the iPhone build (Capacitor 6 + `@capacitor/local-notifications`). Not used by the web app.
 - `.github/workflows/build-ipa.yml` — on push to `main`, if release `v<APP_VERSION>` doesn't exist: builds the IPA on macOS, publishes the release (the action creates the tag), then starts `source.yml`. Manual runs rebuild the current version.
