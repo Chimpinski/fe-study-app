@@ -14,7 +14,7 @@ weak topics, and timed practice exams mirror the real CBT.
 - **Secondary copy:** a Claude artifact, slug `f9fd15ee-d6b5-4dbc-998b-84d4e0e4c5c8`, built with `node build.js`
 - **Current version:** v1.3.0
 - **iPhone app:** unsigned IPA built by `.github/workflows/build-ipa.yml` and published as GitHub release `vX.Y.Z` on every new `APP_VERSION` pushed to `main`. Bundle ID `com.chimpinski.fevolt`.
-- **Flarestore source:** https://chimpinski.github.io/fe-study-app/source.json (AltStore source format), listing FE Volt and Weekly Focus Tracker.
+- **Flarestore source:** https://chimpinski.github.io/fe-study-app/source.json (AltStore source format), listing FE Volt, Weekly Focus Tracker and VyseTV (a third-party app Ali uses; see Key decisions).
 - **Git identity:** commits are authored as the owner ("Ali"), with `Co-Authored-By: Claude <model> <noreply@anthropic.com>` as the last line. See `CLAUDE.md`.
 - **Study source the owner uses alongside it:** electricalfereview.com (free program). Its chapters 1–17 match the 17 NCEES knowledge areas one to one.
 
@@ -30,7 +30,7 @@ No framework and no build step for the web app. Hand-written HTML, CSS and vanil
 - `reminders.js` — `FE_REMIND.plan()` works out the next 30 days of reminder slots (local time) and `schedule()` attaches lines, keeping the line already given to a slot. Rules: chosen hour on days not yet studied; 10 pm last call while the streak is alive; after 10 missed days only every third day. Ids 1000+k (main) and 2000+k (last call), 3000 = test.
 - `package.json`, `capacitor.config.json` — only for the iPhone build (Capacitor 6 + `@capacitor/local-notifications`). Not used by the web app.
 - `.github/workflows/build-ipa.yml` — on push to `main`, if release `v<APP_VERSION>` doesn't exist: builds the IPA on macOS, publishes the release (the action creates the tag), then starts `source.yml`. Manual runs rebuild the current version.
-- `.github/workflows/source.yml` + `.github/make-source.py` — rebuild `source.json` from both repos' releases (reads version, build, bundle ID and min iOS from each IPA's Info.plist; IPAs already listed aren't downloaded again). Runs after each release, every 3 hours (for tracker releases) and by hand; commits as github-actions[bot] only when it changed.
+- `.github/workflows/source.yml` + `.github/make-source.py` — rebuild `source.json` from the apps' releases: GitHub releases for FE Volt and the tracker, GitLab releases of `ayman707-ux/vysetvdownloads` for VyseTV (`APPS` in the script; a GitLab app uses `"gitlab"` instead of `"repo"`). It reads version, build, bundle ID and min iOS from each IPA's Info.plist; IPAs already listed aren't downloaded again; VyseTV lists only its newest 3. If an app's releases can't be read (GitLab rate-limits shared IPs, including Claude's cloud sessions), its last entry is kept. Runs after each release, every 3 hours and by hand; commits as github-actions[bot] only when it changed.
 - `source.json` — the generated Flarestore source. Don't edit by hand.
 - `sw.js` — service worker. Network-first with `cache: 'no-cache'` for app files, cache-first for fonts. Bump `VERSION` (`fevolt-vX.Y.Z`) on every release and add any new app file to `APP`.
 - `manifest.webmanifest`, `icons/` — Home Screen install. `.nojekyll` — Pages serves files as they are.
@@ -90,6 +90,8 @@ No framework and no build step for the web app. Hand-written HTML, CSS and vanil
 - **Reminders are local notifications in the iPhone app, not web push.** iOS can't schedule a notification from a closed web app. A Claude Code session first built web push (hourly GitHub Actions job, VAPID key, device list on textdb, branch `claude/peaceful-wozniak-5nn2ys`); the owner chose the IPA route instead, so that job was dropped. The branch is left as it is for reference.
 - **Releases come from the workflow, not tags pushed by hand**, because cloud sessions can't push tags. The workflow's GITHUB_TOKEN creates the tag with the release.
 
+- **VyseTV is listed by Ali's request (Dec 30 2026)** so its updates reach him in Flarestore. It isn't Ali's app: the source only points to the developer's own IPA for each GitLab release (official site vysetv.cc links that GitLab project), nothing is re-hosted, and its icon is the GitLab project avatar (or the site's share image). The source is public, so the listing is too.
+
 ## Known issues / unfinished
 - No calculator chosen yet. Problems assume an NCEES-approved scientific calculator (TI-36X Pro or Casio fx-991EX are typical).
 - Leagues use computer rivals only.
@@ -99,7 +101,7 @@ No framework and no build step for the web app. Hand-written HTML, CSS and vanil
 ## Verifying changes
 - `node test/run.js 300` must report 0 problems. Read `node test/dump.js <seed> <unitId>` for any unit you touched.
 - `node test/ui.js .`, `node test/sync.js .`, `node test/synccode.js .` `node test/remind.js .` and `node test/welcome.js .` (jsdom) must end with no errors.
-- `python3 .github/make-source.py /tmp/source.json` should list both apps.
+- `python3 .github/make-source.py /tmp/source.json` should list all three apps (GitLab may answer 429 from a cloud session; the Actions runner can reach it).
 - jsdom has no layout. For anything visual, open the page in a real browser (serve the folder with `python -m http.server` and use headless Edge or Chrome, or check the live Pages site after the deploy finishes). GitHub Pages caches for about 10 minutes, so add `?v=<anything>` to bypass the cache when checking a fresh deploy.
 
 ## Releasing & updating GitHub (exact)

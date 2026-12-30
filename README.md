@@ -69,7 +69,7 @@ See [CHANGELOG.md](CHANGELOG.md) for what's new in each version.
 The iPhone app is the web app plus study reminders that fire while it's closed.
 
 1. In Flarestore, add this source: `https://chimpinski.github.io/fe-study-app/source.json`
-2. Install **FE Volt** from it. The same source also has **Weekly Focus Tracker**.
+2. Install **FE Volt** from it. The same source also has **Weekly Focus Tracker**, and **VyseTV** (not my app; it links to the developer's own IPA from their GitLab releases).
 3. New versions show up in Flarestore as updates. Each one is also on the [releases page](https://github.com/Chimpinski/fe-study-app/releases) as `FEVolt-unsigned.ipa`.
 
 ## Or add the web app to your Home Screen
@@ -108,7 +108,7 @@ python -m http.server 8000    # then open http://localhost:8000
 | `roasts.js` | Volt's 108 reminder lines (berating and desperate begging, with your name) and the no-repeat picker |
 | `reminders.js` | Works out the next 30 days of reminders for the iPhone app |
 | `package.json`, `capacitor.config.json` | iPhone app build only (Capacitor) |
-| `.github/workflows/` | `build-ipa.yml` builds and releases the IPA; `source.yml` + `make-source.py` keep `source.json` (the Flarestore source) current |
+| `.github/workflows/` | `build-ipa.yml` builds and releases the IPA; `source.yml` + `make-source.py` keep `source.json` (the Flarestore source) current from GitHub and GitLab releases |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Home Screen install and offline support |
 | `config.js`, `supabase.sql`, `vendor/` | Optional Supabase account sync |
 | `build.js` | Single-file build for the Claude artifact copy |

@@ -11,7 +11,11 @@ project uses [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
-_Nothing yet._
+### Added
+- **VyseTV in the Flarestore source.** The source now also lists VyseTV, read from the GitLab releases its developer
+  publishes (linked from vysetv.cc). Each version points at their own `VyseTV-unsigned.ipa`, so new VyseTV versions show
+  up in Flarestore as updates within about 3 hours. Only the newest 3 releases are listed, and nothing is re-hosted.
+  If GitLab can't be reached, the last known VyseTV entry is kept. No change to the FE Volt app itself.
 
 ## [1.3.0] - 2026-12-22
 

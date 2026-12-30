@@ -32,10 +32,11 @@ The web app can't send reminders on iPhone while it's closed, so FE Volt also sh
   release `v<APP_VERSION>` yet, the workflow builds the IPA on a macOS runner and publishes the release with
   `FEVolt-unsigned.ipa` attached (the workflow creates the tag, so no one needs to push tags).
 - **Flarestore source:** `https://chimpinski.github.io/fe-study-app/source.json`, in the AltStore source format that
-  Flarestore reads. It lists FE Volt and Weekly Focus Tracker with every released version.
+  Flarestore reads. It lists FE Volt and Weekly Focus Tracker with every released version, and the newest 3 VyseTV
+  releases from its developer's GitLab (`gitlab.com/ayman707-ux/vysetvdownloads`), linking to their own IPA.
   `.github/workflows/source.yml` rebuilds it from both repos' GitHub releases after each FE Volt release, every 3 hours
   (to pick up new tracker releases) and on demand (**Actions → Update app source → Run workflow**). The script is
-  `.github/make-source.js`.
+  `.github/make-source.py`.
 - **Install:** in Flarestore, add the source URL above, then install FE Volt from it. Updates show up there.
 - **Reminders:** in the app, **Profile → ⚙ Settings → Study reminders**, pick a time and tap **Turn on reminders**. The next 30 days
   are scheduled on the phone and refreshed every time the app opens or you study.

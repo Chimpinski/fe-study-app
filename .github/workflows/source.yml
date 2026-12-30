@@ -1,7 +1,7 @@
 name: Update app source
 
-# Rebuilds source.json, the Flarestore / AltStore-format source that lists FE Volt and Weekly Focus Tracker
-# (https://chimpinski.github.io/fe-study-app/source.json), from both repos' GitHub releases.
+# Rebuilds source.json, the Flarestore / AltStore-format source that lists FE Volt, Weekly Focus Tracker and VyseTV
+# (https://chimpinski.github.io/fe-study-app/source.json), from their GitHub and GitLab releases.
 # Runs after each FE Volt release (build-ipa.yml starts it), every 3 hours to pick up new tracker releases, and by hand.
 
 on:
@@ -21,7 +21,7 @@ concurrency:
 jobs:
   source:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
